@@ -4,6 +4,7 @@ import {NextResponse} from 'next/server';
 import {moi} from '@/lib/auth';
 import {inscrireParticulier, changerIban, ajouterPiece, etatCompte, compteParticulier} from '@/lib/connect';
 import {actualiserVersements} from '@/lib/commandes';
+import {actualiserIdentite} from '@/lib/identite';
 import {noter} from '@/lib/journal';
 
 const jeton = (v: unknown, prefixe: string) => (typeof v === 'string' && v.startsWith(prefixe) && v.length < 200 ? v : undefined);
@@ -33,6 +34,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ok: false, aFournir: []});
     }
     const etat = await etatCompte(compte!);
+    await actualiserIdentite(m.id).catch(() => null);
     await actualiserVersements(m.id).catch(() => null);
     return NextResponse.json({ok: etat.ok, aFournir: etat.aFournir});
   } catch (e) {

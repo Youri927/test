@@ -3,7 +3,8 @@
    particulier) : nom, date de naissance, adresse, IBAN. Pas de mot « entreprise », pas d'écran Stripe.
    Les données partent directement du navigateur vers Stripe, avec la clé publique : Stripe renvoie des jetons
    (« accttok_… » pour l'identité, « btok_… » pour l'IBAN), et seuls ces jetons sont envoyés au serveur de Respray.
-   Si Stripe demande ensuite une pièce d'identité, elle est envoyée de la même façon (fichiers Stripe). */
+   La pièce d'identité est demandée d'emblée (c'est la vérification d'identité des vendeurs de Respray) : ses photos
+   partent elles aussi directement chez Stripe (fichiers Stripe), qui la contrôle et la compare aux informations. */
 import {useState} from 'react';
 import {useRouter} from 'next/navigation';
 
@@ -67,6 +68,8 @@ const enHaut = () => window.scrollTo({top: 0, behavior: matchMedia('(prefers-red
 export function FormVersements({prenom = '', nom = '', email}: {prenom?: string; nom?: string; email: string}) {
   const router = useRouter();
   const [v, setV] = useState({prenom, nom, jour: '', mois: '', annee: '', rue: '', cp: '', ville: '', tel: '', iban: '', accord: false});
+  const [recto, setRecto] = useState<File | null>(null);
+  const [verso, setVerso] = useState<File | null>(null);
   const [enCours, setEnCours] = useState(false);
   const [erreur, setErreur] = useState('');
   const [detail, setDetail] = useState('');
@@ -81,11 +84,14 @@ export function FormVersements({prenom = '', nom = '', email}: {prenom?: string;
     if (!j || !mo || !a || age < 18 || age > 120) return setErreur('La date de naissance n\'est pas valide. Il faut avoir au moins 18 ans pour vendre.');
     if (!/^\d{5}$/.test(v.cp.trim())) return setErreur('Le code postal doit avoir 5 chiffres.');
     if (!/^[A-Z]{2}\d{2}[A-Z0-9]{10,30}$/.test(propre(v.iban))) return setErreur('Cet IBAN n\'est pas valide : vérifiez-le (il commence par FR76 pour un compte français).');
+    if (!recto) return setErreur('Ajoutez la photo de votre pièce d\'identité (au moins le recto).');
     if (!v.accord) return setErreur('Il faut accepter les conditions de Stripe pour recevoir vos versements.');
     if (!PK) return setErreur('Le paiement n\'est pas encore configuré sur Respray.');
     setEnCours(true);
     try {
       const tel = v.tel.replace(/[\s.-]/g, '');
+      const front = await envoyerFichier(recto);
+      const back = verso ? await envoyerFichier(verso) : undefined;
       const compte = await stripeV2('/v2/core/account_tokens', {
         contact_email: email,
         identity: {
@@ -95,6 +101,7 @@ export function FormVersements({prenom = '', nom = '', email}: {prenom?: string;
             date_of_birth: {day: j, month: mo, year: a},
             address: {line1: v.rue.trim(), postal_code: v.cp.trim(), city: v.ville.trim(), country: 'fr'},
             ...(tel ? {phone: tel.startsWith('0') ? `+33${tel.slice(1)}` : tel} : {}),
+            documents: {primary_verification: {type: 'front_back', front_back: {front, ...(back ? {back} : {})}}},
           },
           attestations: {terms_of_service: {account: {shown_and_accepted: true}}},
         },
@@ -143,10 +150,18 @@ export function FormVersements({prenom = '', nom = '', email}: {prenom?: string;
         <input id="fv-iban" className="champ fv-iban" value={v.iban} onChange={set('iban')} autoComplete="off" spellCheck={false} placeholder="FR76 …" required />
         <p className="aide">À votre nom. Vous le trouvez dans l&apos;application de votre banque (RIB).</p>
       </fieldset>
+      <fieldset>
+        <legend>Votre pièce d&apos;identité</legend>
+        <p className="aide">Carte d&apos;identité, passeport ou titre de séjour en cours de validité, en photo nette et en couleur, à votre nom. Stripe la vérifie : c&apos;est ce qui permet la garantie Respray contre les contrefaçons.</p>
+        <div className="fv-ligne">
+          <div><label htmlFor="fv-recto0">Recto</label><input id="fv-recto0" className="champ" type="file" accept="image/jpeg,image/png,application/pdf" onChange={(e) => setRecto(e.target.files?.[0] ?? null)} /></div>
+          <div><label htmlFor="fv-verso0">Verso <small>(carte d&apos;identité)</small></label><input id="fv-verso0" className="champ" type="file" accept="image/jpeg,image/png,application/pdf" onChange={(e) => setVerso(e.target.files?.[0] ?? null)} /></div>
+        </div>
+      </fieldset>
       <label className="choix fv-accord"><input type="checkbox" checked={v.accord} onChange={set('accord')} /> <span>J&apos;accepte que Stripe, le partenaire de paiement de Respray, gère mes versements, et j&apos;accepte <a className="lien-souligne" href={CONDITIONS} target="_blank" rel="noopener">ses conditions</a>.</span></label>
       {erreur ? <p className="erreur" role="alert">{erreur}{detail ? <small className="fv-detail">Détail : {detail}</small> : null}</p> : null}
       <button className="btn btn-noir btn-large" type="submit" disabled={enCours}>{enCours ? 'Enregistrement…' : 'Enregistrer'}</button>
-      <p className="aide fv-secu">Vos informations partent directement chez Stripe, chiffrées. Respray ne conserve ni votre IBAN ni votre date de naissance : la loi impose ces vérifications à toute plateforme qui verse de l&apos;argent (comme Vinted ou Leboncoin).</p>
+      <p className="aide fv-secu">Vos informations partent directement chez Stripe, chiffrées. Respray ne conserve ni votre IBAN, ni votre date de naissance, ni la photo de votre pièce : la loi impose ces vérifications à toute plateforme qui verse de l&apos;argent (comme Vinted ou Leboncoin).</p>
     </form>
   );
 }
@@ -185,7 +200,7 @@ export function ChangerIban({titulaire}: {titulaire: string}) {
   );
 }
 
-/* ——— une pièce d'identité, quand Stripe la demande ——— */
+/* ——— la pièce d'identité, pour un compte déjà inscrit (ou à renvoyer si Stripe n'a pas pu la vérifier) ——— */
 export function EnvoyerPiece() {
   const router = useRouter();
   const [recto, setRecto] = useState<File | null>(null);
@@ -212,7 +227,7 @@ export function EnvoyerPiece() {
   };
   return (
     <form className="form-versements" onSubmit={envoyer}>
-      <p>Stripe demande une pièce d&apos;identité pour confirmer que c&apos;est bien vous : carte d&apos;identité, passeport ou titre de séjour, en photo nette.</p>
+      <p>Carte d&apos;identité, passeport ou titre de séjour en cours de validité, à votre nom, en photo nette et en couleur. Stripe la vérifie et la compare à vos informations.</p>
       <div className="fv-ligne">
         <div><label htmlFor="fv-recto">Recto</label><input id="fv-recto" className="champ" type="file" accept="image/jpeg,image/png,application/pdf" onChange={(e) => setRecto(e.target.files?.[0] ?? null)} /></div>
         <div><label htmlFor="fv-verso">Verso <small>(carte d&apos;identité)</small></label><input id="fv-verso" className="champ" type="file" accept="image/jpeg,image/png,application/pdf" onChange={(e) => setVerso(e.target.files?.[0] ?? null)} /></div>

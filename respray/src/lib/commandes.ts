@@ -11,6 +11,7 @@ import {notifier} from '@/lib/activite';
 import {noter} from '@/lib/journal';
 import {etiquetteSimulee, simule, suivre} from '@/lib/envoi';
 import {pretPourVersements, compteInconnu, oublierCompte} from '@/lib/connect';
+import {actualiserIdentite} from '@/lib/identite';
 import {protection, ASSURANCE, SEUIL_ASSURANCE, eur, jourDeVersement, dateVersement} from '@/lib/regles';
 
 /* ce que reçoit le vendeur : le prix, moins la commission enregistrée à la commande */
@@ -71,8 +72,8 @@ export async function enregistrerPaiement(c: Commande, paymentIntentId: string |
   const a = await db.query.annonces.findFirst({where: eq(schema.annonces.id, c.annonceId)});
   const v = await db.query.membres.findFirst({where: eq(schema.membres.id, c.vendeurId)});
   await notifier(c.vendeurId, 'vente', c.mode === 'relais' ? `Vendu : ${a?.parfumNom}, ${eur(net(c))} pour vous. Imprimez l'étiquette et déposez le colis en point relais sous ${DELAI_DEPOT} jours.` : `Vendu : ${a?.parfumNom}, ${eur(net(c))} pour vous, remise en main propre. Convenez du rendez-vous par message.`, `/commandes/${c.id}`);
-  if (v?.identite !== 'verifiee') await notifier(c.vendeurId, 'vente', `Avant d'envoyer ${a?.parfumNom ?? 'le parfum'}, vérifiez votre identité : deux minutes, une seule fois, obligatoire pour toute première vente.`, `/compte/identite?retour=${encodeURIComponent(`/commandes/${c.id}`)}`);
-  if (!v?.versementsOk) await notifier(c.vendeurId, 'vente', `Pour recevoir vos ${eur(net(c))}, ajoutez votre IBAN (2 minutes, vérifié par Stripe).`, '/compte/versements');
+  if (v?.identite !== 'verifiee') await notifier(c.vendeurId, 'vente', `Avant d'envoyer ${a?.parfumNom ?? 'le parfum'}, enregistrez vos informations de versement et votre pièce d'identité : deux minutes, une seule fois, obligatoire pour toute première vente. C'est aussi ce qui vous permet d'être payé.`, `/compte/versements?retour=${encodeURIComponent(`/commandes/${c.id}`)}`);
+  else if (!v?.versementsOk) await notifier(c.vendeurId, 'vente', `Pour recevoir vos ${eur(net(c))}, vérifiez vos informations de versement.`, '/compte/versements');
   await notifier(c.acheteurId, 'achat', `Paiement reçu pour ${a?.parfumNom}. L'argent reste bloqué jusqu'à ce que vous ayez vérifié le parfum.`, `/commandes/${c.id}`);
   await noter(null, 'commande_payee', ref(c), `commande ${c.id} payée : ${a?.parfumNom}, ${eur(c.total)}`);
   return db.query.commandes.findFirst({where: eq(schema.commandes.id, c.id)});
@@ -197,6 +198,9 @@ export async function taches() {
     await synchroniser(c.id).catch(() => null);
     fait.push(`paiement ${c.id} relu`);
   }
+  // les vendeurs qui attendent la vérification de leur pièce d'identité : relue chez Stripe (ils sont prévenus du résultat)
+  const enAttente = await db.selectDistinct({id: schema.commandes.vendeurId}).from(schema.commandes).innerJoin(schema.membres, eq(schema.membres.id, schema.commandes.vendeurId)).where(and(eq(schema.commandes.statut, 'payee'), eq(schema.membres.identite, 'en_cours')));
+  for (const v of enAttente) await actualiserIdentite(v.id).catch(() => null);
   // colis pas déposé à temps : annulation et remboursement
   for (const c of await db.select().from(schema.commandes).where(and(eq(schema.commandes.statut, 'payee'), eq(schema.commandes.mode, 'relais'), lt(schema.commandes.deposerAvant, maintenant)))) {
     await annuler(c, `le colis n'a pas été déposé sous ${DELAI_DEPOT} jours.`);

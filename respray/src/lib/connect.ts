@@ -128,3 +128,43 @@ export async function ajouterPiece(compte: string, jetonCompte: string) {
 }
 
 export {compteParticulier};
+
+/* l'identité du vendeur vue par Stripe : la pièce d'identité a-t-elle été envoyée, et vérifiée ?
+   Lue sur l'objet compte v1 (individual.verification), qui existe aussi pour les comptes créés en v2. */
+const RAISONS: Record<string, string> = {
+  document_expired: 'la pièce est expirée',
+  document_not_readable: 'la photo n\'est pas lisible',
+  document_failed_copy: 'la photo semble être une copie ou une capture d\'écran',
+  document_failed_greyscale: 'la photo est en noir et blanc',
+  document_failed_other: 'la pièce n\'a pas pu être vérifiée',
+  document_name_mismatch: 'le nom ne correspond pas à celui de la pièce',
+  document_dob_mismatch: 'la date de naissance ne correspond pas à celle de la pièce',
+  document_fraudulent: 'la pièce n\'a pas pu être validée',
+  document_manipulated: 'la pièce n\'a pas pu être validée',
+  document_incomplete: 'il manque une partie de la pièce (recto ou verso)',
+  document_invalid: 'ce type de document n\'est pas accepté',
+  document_too_large: 'le fichier est trop lourd',
+  document_type_not_supported: 'ce type de document n\'est pas accepté',
+};
+export async function lireIdentite(compte: string): Promise<{etat: 'aucune' | 'en_cours' | 'verifiee' | 'a_refaire'; raison: string} | null> {
+  const a = await stripe.accounts.retrieve(compte).catch(() => null);
+  const v = a?.individual?.verification;
+  if (!v) return lireIdentiteV2(compte);
+  const code = v.document?.details_code ?? v.details_code ?? '';
+  const raison = code ? RAISONS[code] ?? 'la vérification n\'a pas abouti' : '';
+  if (!v.document?.front) return {etat: code ? 'a_refaire' : 'aucune', raison};
+  if (v.status === 'verified') return {etat: 'verifiee', raison: ''};
+  if (v.status === 'pending') return {etat: 'en_cours', raison: ''};
+  return {etat: code ? 'a_refaire' : 'en_cours', raison};
+}
+
+
+/* au cas où l'objet v1 ne donnerait pas l'identité : la pièce envoyée (v2), et ce que Stripe attend encore à son sujet */
+async function lireIdentiteV2(compte: string): Promise<{etat: 'aucune' | 'en_cours' | 'verifiee' | 'a_refaire'; raison: string} | null> {
+  const a = await stripe.v2.core.accounts.retrieve(compte, {include: ['identity', 'requirements']}).catch(() => null);
+  if (!a) return null;
+  if (!a.identity?.individual?.documents?.primary_verification) return {etat: 'aucune', raison: ''};
+  const piece = (a.requirements?.entries ?? []).filter((e) => /document|verification/i.test(e.description ?? ''));
+  if (!piece.length) return {etat: 'verifiee', raison: ''};
+  return piece.every((e) => e.awaiting_action_from === 'stripe') ? {etat: 'en_cours', raison: ''} : {etat: 'a_refaire', raison: 'la pièce n\'a pas pu être vérifiée'};
+}

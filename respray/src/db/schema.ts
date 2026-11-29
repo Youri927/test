@@ -29,10 +29,9 @@ export const membres = pgTable(
     // les versements : le compte Stripe Connect du vendeur, et s'il peut recevoir de l'argent
     stripeCompte: text('stripe_compte'),
     versementsOk: boolean('versements_ok').notNull().default(false),
-    // l'identité du vendeur, vérifiée par Stripe Identity (pièce d'identité + selfie) : obligatoire dès sa première vente,
-    // avant l'envoi. Respray ne garde que le résultat ; les documents restent chez Stripe.
+    // l'identité du vendeur, vérifiée par Stripe avec son compte de versement (informations + pièce d'identité) :
+    // obligatoire dès sa première vente, avant l'envoi. Respray ne garde que le résultat ; la pièce reste chez Stripe.
     identite: text('identite', {enum: ['aucune', 'en_cours', 'verifiee', 'a_refaire']}).notNull().default('aucune'),
-    identiteSession: text('identite_session'),
     identiteLe: timestamp('identite_le', {withTimezone: true}),
     // les e-mails facultatifs (envies arrivées, offres, messages) ; les e-mails essentiels partent toujours
     emailsActivite: boolean('emails_activite').notNull().default(true),

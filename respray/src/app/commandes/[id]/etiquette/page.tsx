@@ -55,8 +55,8 @@ export default async function Etiquette({params, searchParams}: {params: Promise
         <div className="env page page-etroite">
           <p className="surtitre">Commande {c.id}</p>
           <h1 className="titre-page">D&apos;abord, votre identité</h1>
-          <p className="chapo">Avant votre premier envoi, Respray vérifie l&apos;identité du vendeur : une pièce d&apos;identité et un selfie, par Stripe, en deux minutes. C&apos;est ce qui permet de garantir aux acheteurs qu&apos;on sait qui vend.</p>
-          <Link className="btn btn-noir btn-large" href={`/compte/identite?retour=${encodeURIComponent(`/commandes/${c.id}/etiquette`)}`}>Vérifier mon identité</Link>
+          <p className="chapo">Avant votre premier envoi, Respray fait vérifier l&apos;identité du vendeur par Stripe : vos informations de versement et une photo de votre pièce d&apos;identité, en deux minutes. C&apos;est ce qui permet de garantir aux acheteurs qu&apos;on sait qui vend.</p>
+          <Link className="btn btn-noir btn-large" href={`/compte/versements?retour=${encodeURIComponent(`/commandes/${c.id}/etiquette`)}`}>Vérifier mon identité</Link>
           <p className="aide">Le colis doit être déposé avant le {new Intl.DateTimeFormat('fr-FR', {day: 'numeric', month: 'long'}).format(c.deposerAvant!)} : faites-le maintenant pour garder de la marge.</p>
         </div>
       );

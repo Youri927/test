@@ -116,7 +116,7 @@ export type EtatCode = {erreur?: string};
 export async function saisirCode(_: EtatCode, f: FormData): Promise<EtatCode> {
   const c = await commandeDe(f, 'vendeur');
   // le vendeur fait vérifier son identité avant de remettre le flacon (garantie Respray)
-  if ((await actualiserIdentite(c.vendeurId).catch(() => 'aucune')) !== 'verifiee') return {erreur: 'Vérifiez d\'abord votre identité (deux minutes) : c\'est obligatoire avant de remettre le flacon.'};
+  if ((await actualiserIdentite(c.vendeurId).catch(() => 'aucune')) !== 'verifiee') return {erreur: 'Vérifiez d\'abord votre identité (Mon compte, « Être payé », deux minutes) : c\'est obligatoire avant de remettre le flacon.'};
   if (!(await remiseEnMain(c, String(f.get('code') || '')))) return {erreur: 'Ce n\'est pas le bon code. Demandez à l\'acheteur celui affiché dans sa commande.'};
   retour(c);
   return {};
@@ -216,7 +216,7 @@ export async function obtenirEtiquette(f: FormData) {
   const texte = (k: string) => String(f.get(k) || '').trim().slice(0, 80);
   const exp: Expediteur = {nom: texte('nom'), rue: texte('rue'), cp: texte('cp').replace(/\D/g, ''), ville: texte('ville'), tel: texte('tel')};
   // l'identité du vendeur est vérifiée avant le premier envoi (garantie Respray)
-  if ((await actualiserIdentite(m.id).catch(() => 'aucune')) !== 'verifiee') redirect(`/compte/identite?retour=${encodeURIComponent(`/commandes/${id}/etiquette`)}`);
+  if ((await actualiserIdentite(m.id).catch(() => 'aucune')) !== 'verifiee') redirect(`/compte/versements?retour=${encodeURIComponent(`/commandes/${id}/etiquette`)}`);
   if (!expediteurValide(exp)) redirect(`/commandes/${id}/etiquette?erreur=adresse`);
   await db.update(schema.membres).set({expediteur: exp}).where(eq(schema.membres.id, m.id));
   const acheteur = await db.query.membres.findFirst({where: eq(schema.membres.id, c.acheteurId)});

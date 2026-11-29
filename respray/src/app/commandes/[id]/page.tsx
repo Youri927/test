@@ -40,7 +40,7 @@ export default async function CommandePage({params, searchParams}: {params: Prom
   const pseudoVendeur = (await db.query.membres.findFirst({where: eq(schema.membres.id, c.vendeurId)}))?.pseudo;
   const autre = await db.query.membres.findFirst({where: eq(schema.membres.id, vendeur ? c.acheteurId : c.vendeurId)});
   const moiV = vendeur ? await db.query.membres.findFirst({where: eq(schema.membres.id, m.id)}) : null;
-  if (moiV && moiV.identite !== 'verifiee' && moiV.identiteSession) moiV.identite = await actualiserIdentite(moiV.id).catch(() => moiV.identite);
+  if (moiV && moiV.identite !== 'verifiee' && c.statut === 'payee') moiV.identite = await actualiserIdentite(moiV.id).catch(() => moiV.identite);
 
   const garantie = acheteur ? await demandeDe(c.id) : null;
   const peutGarantie = acheteur ? await garantieOuverte(c) : false;
@@ -75,8 +75,8 @@ export default async function CommandePage({params, searchParams}: {params: Prom
       {vendeur && c.statut === 'payee' && moiV?.identite !== 'verifiee' ? (
         <section className="action-bloc">
           <h2 className="h2">D&apos;abord : vérifier votre identité</h2>
-          <p>{moiV?.identite === 'en_cours' ? 'Stripe vérifie votre pièce et votre selfie : quelques minutes en général. Vous pourrez ensuite ' : 'Deux minutes, une seule fois : une pièce d\'identité et un selfie, vérifiés par Stripe. C\'est obligatoire pour une première vente, avant de '}{c.mode === 'relais' ? 'obtenir l\'étiquette' : 'remettre le flacon'}.</p>
-          <Link className="btn btn-noir" href={`/compte/identite?retour=${encodeURIComponent(`/commandes/${c.id}`)}`}>{moiV?.identite === 'en_cours' ? 'Voir où ça en est' : moiV?.identite === 'a_refaire' ? 'Recommencer la vérification' : 'Vérifier mon identité'}</Link>
+          <p>{moiV?.identite === 'en_cours' ? 'Stripe vérifie votre pièce d\'identité : quelques minutes en général. Vous pourrez ensuite ' : 'Deux minutes, une seule fois : vos informations de versement (nom, date de naissance, adresse, IBAN) et une photo de votre pièce d\'identité, vérifiées par Stripe. C\'est obligatoire pour une première vente, avant de '}{c.mode === 'relais' ? 'obtenir l\'étiquette' : 'remettre le flacon'}.</p>
+          <Link className="btn btn-noir" href={`/compte/versements?retour=${encodeURIComponent(`/commandes/${c.id}`)}`}>{moiV?.identite === 'en_cours' ? 'Voir où ça en est' : moiV?.identite === 'a_refaire' ? 'Recommencer la vérification' : 'Vérifier mon identité'}</Link>
         </section>
       ) : null}
       {vendeur && c.statut === 'payee' && c.mode === 'relais' ? (
