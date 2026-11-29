@@ -148,7 +148,7 @@ export default async function CommandePage({params, searchParams}: {params: Prom
           <h2 className="h2">Garantie Respray contre les contrefaçons</h2>
           {garantie ? (
             <>
-              <p><strong>{({ouverte: 'Signalement reçu : l\'équipe vous répond sous 48 h.', retour: 'À vous : envoyez-nous le flacon.', recue: 'Flacon reçu : l\'équipe l\'examine.', remboursee: `Contrefaçon reconnue : vous êtes remboursé${garantie.montant ? ` de ${eur(garantie.montant)}` : ''}.`, refusee: 'Demande non acceptée.'} as const)[garantie.statut]}</strong></p>
+              <p><strong>{({ouverte: 'Signalement reçu : l\'équipe vous répond sous 24 h.', retour: 'À vous : envoyez-nous le flacon.', recue: 'Flacon reçu : l\'équipe l\'examine.', remboursee: `Contrefaçon reconnue : vous êtes remboursé${garantie.montant ? ` de ${eur(garantie.montant)}` : ''}.`, refusee: 'Demande non acceptée.'} as const)[garantie.statut]}</strong></p>
               {garantie.reponse ? <p>{garantie.reponse}</p> : null}
             </>
           ) : (

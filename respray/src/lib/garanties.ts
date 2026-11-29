@@ -34,7 +34,7 @@ export async function demandeDe(commandeId: number) {
 export async function signalerFaux(c: Commande, acheteurId: number, texte: string) {
   if (c.acheteurId !== acheteurId || !(await garantieOuverte(c))) return false;
   await db.insert(schema.garanties).values({commandeId: c.id, acheteurId, texte: texte.slice(0, 3000)});
-  await notifier(acheteurId, 'achat', `Votre signalement pour la commande ${c.id} est bien reçu. L'équipe vous répond sous 48 h avec les instructions pour nous envoyer le flacon.`, `/commandes/${c.id}`);
+  await notifier(acheteurId, 'achat', `Votre signalement pour la commande ${c.id} est bien reçu. L'équipe vous répond sous 24 h avec les instructions pour nous envoyer le flacon.`, `/commandes/${c.id}`);
   await noter(acheteurId, 'garantie_ouverte', ref(c), `a signalé une contrefaçon sur la commande ${c.id}`);
   return true;
 }
