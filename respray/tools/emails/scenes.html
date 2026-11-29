@@ -5,12 +5,22 @@
 <html lang="fr"><head><meta charset="utf-8">
 <style>
   * { margin: 0; }
-  html, body { width: 1040px; height: 520px; overflow: hidden; background: #1d5c63; }
+  /* trois ambiances (?theme=) : pétrole, graphite (comme le mode sombre du site), claire (comme le site : blanc, noir, touche pétrole) */
+  :root { --fond: #1d5c63; --deco1: #2b7580; --deco2: #164a50; --deco3: #3a8792; --forme: #f5f2ec; --detail: #1d5c63; --ciel: #8fcbd1; --tex1: #e4ded3; --tex2: #c9c1b3; }
+  :root.graphite { --fond: #1b1a18; --deco1: #262522; --deco2: #121110; --deco3: #34322e; --forme: #f5f2ec; --detail: #1b1a18; --ciel: #8fcbd1; }
+  :root.claire { --fond: #f3f1ed; --deco1: #ebe8e2; --deco2: #e5e1da; --deco3: #d9d4cb; --forme: #1d1d1f; --detail: #f5f2ec; --ciel: #1d5c63; --tex1: #3a3a3c; --tex2: #6e6e73; }
+  html, body { width: 1040px; height: 520px; overflow: hidden; background: var(--fond); }
+  .creme, [fill="#f5f2ec"] { fill: var(--forme); }
+  .trait, [stroke="#f5f2ec"] { stroke: var(--forme); }
+  [fill="#1d5c63"] { fill: var(--detail); }
+  [fill="#e4ded3"] { fill: var(--tex1); }
+  [fill="#c9c1b3"] { fill: var(--tex2); } [stroke="#c9c1b3"] { stroke: var(--tex2); }
+  [stroke="#8fcbd1"] { stroke: var(--ciel); }
   svg { display: block; width: 1040px; height: 520px; }
   .s { display: none; } .s.on { display: inline; }
-  .creme { fill: #f5f2ec; } .trait { fill: none; stroke: #f5f2ec; stroke-linecap: round; stroke-linejoin: round; }
-  .clair { fill: #2b7580; } .plusclair { fill: #3a8792; } .ombre { fill: #164a50; }
-  .ok { fill: #7fd6a4; } .ambre { fill: #f0b878; } .rouge { fill: #f29b93; } .ciel { fill: #8fcbd1; }
+  .trait { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .clair { fill: var(--deco1); } .plusclair { fill: var(--deco3); } .ombre { fill: var(--deco2); }
+  .ok { fill: #7fd6a4; } .ambre { fill: #f0b878; } .rouge { fill: #f29b93; } .ciel { fill: var(--ciel); }
   * { animation-duration: 2.4s; animation-iteration-count: infinite; animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
 
   /* le décor commun : deux grands disques qui respirent doucement */
@@ -213,7 +223,9 @@
   // les bulles du cœur
   const bu = document.querySelector('.bulles');
   [[-70, 0], [-40, .5], [50, .9], [80, 1.4], [10, 1.8]].forEach(([dx, d]) => { const c = document.createElementNS(ns, 'circle'); c.setAttribute('cx', 260 + dx * .4); c.setAttribute('cy', 120); c.setAttribute('r', 7); c.setAttribute('class', 'creme'); c.style.setProperty('--dx', `${dx}px`); c.style.animationDelay = `${d}s`; bu.appendChild(c); });
-  const scene = new URLSearchParams(location.search).get('scene') || 'spray';
+  const q = new URLSearchParams(location.search);
+  const scene = q.get('scene') || 'spray';
+  if (q.get('theme')) document.documentElement.classList.add(q.get('theme'));
   document.getElementById(scene).classList.add('on');
 </script>
 </body></html>

@@ -1,5 +1,6 @@
 // Les illustrations animées des e-mails : chaque scène de scenes.html, image par image, en GIF qui boucle.
-//   node tools/emails/animer.cjs [scène…]  →  public/email/anim/<scène>.gif (1040 × 520, affichées en 520 × 260)
+//   THEME=claire|graphite|petrole node tools/emails/animer.cjs [scène…]  →  public/email/anim/<scène>.gif (1040 × 520, affichées en 520 × 260)
+//   SORTIE=<dossier> pour écrire ailleurs (comparer les ambiances)
 // Toutes les animations CSS sont mises en pause, puis avancées à chaque instant : l'image est exacte, sans saccade.
 const {chromium} = require('playwright');
 const {execFileSync} = require('child_process');
@@ -13,13 +14,13 @@ const IMAGES = 30; // 2,4 s à 12,5 images par seconde
   const b = await chromium.launch();
   const p = await b.newPage({viewport: {width: 1040, height: 520}});
   for (const s of choix) {
-    await p.goto('file://' + path.join(__dirname, 'scenes.html') + '?scene=' + s);
+    await p.goto('file://' + path.join(__dirname, 'scenes.html') + '?scene=' + s + (process.env.THEME ? '&theme=' + process.env.THEME : ''));
     await p.evaluate(() => document.getAnimations().forEach((a) => a.pause()));
     for (let i = 0; i < IMAGES; i++) {
       await p.evaluate((t) => document.getAnimations().forEach((a) => { a.currentTime = t; }), (i / IMAGES) * 2400);
       await p.screenshot({path: path.join(tmp, `${s}-${String(i).padStart(2, '0')}.png`)});
     }
-    execFileSync('python3', [path.join(__dirname, 'gif.py'), tmp, s, path.join(__dirname, '../../public/email/anim', s + '.gif')], {stdio: 'inherit'});
+    execFileSync('python3', [path.join(__dirname, 'gif.py'), tmp, s, path.join(process.env.SORTIE || path.join(__dirname, '../../public/email/anim'), s + '.gif')], {stdio: 'inherit'});
   }
   await b.close();
   fs.rmSync(tmp, {recursive: true});
