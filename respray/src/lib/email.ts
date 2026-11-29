@@ -3,7 +3,7 @@ import 'server-only';
    SMTP_USER, SMTP_PASS). Sans SMTP_HOST (développement), rien ne part : l'e-mail est seulement noté comme « simulé ».
    Chaque e-mail laisse une ligne dans la table emails.
 
-   Le modèle reprend la DA du site : fond crème ; en tête, un bandeau graphite (pastille d'état, titre, photo et prix du parfum),
+   Le modèle : en tête, une illustration animée (GIF) selon le message ; puis la pastille d'état, le titre, la carte du parfum,
    avec sa photo, le suivi de la commande, le récapitulatif, le bouclier, un bouton noir. Tableaux et styles en ligne :
    c'est ce que lisent Gmail, Outlook et Apple Mail. Les images sont servies par le site (public/email). */
 import nodemailer, {type Transporter} from 'nodemailer';
@@ -56,100 +56,118 @@ const POLICE = "Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helveti
 // [couleur du texte, fond teinté] : vert = c'est fait, ambre = à faire, rouge = problème, pétrole (l'accent du site) = info
 const TONS: Record<Ton, [string, string]> = {ok: ['#1a7f4b', '#e6f4ec'], action: ['#8a4b0b', '#fbefe2'], alerte: ['#b3261e', '#fbe9e7'], info: ['#1d5c63', '#e8f2f3']};
 const ENCRE = '#1d1d1f';
-// les pastilles sur le bandeau sombre : la même couleur, éclaircie, sur un fond teinté sombre
-const SOMBRE: Record<Ton, [string, string]> = {ok: ['#7fd6a4', '#1f3a2b'], action: ['#f0b878', '#3d2c17'], alerte: ['#f29b93', '#45201d'], info: ['#8fcbd1', '#1d3a3d']};
 const GRIS = '#6e6e73';
-const TRAIT = '#e9e6e0';
-const CREME = '#f4f2ee';
+const TRAIT = '#ece8e1';
+const CREME = '#f6f4f0';
+const FOND = '#efece6';
+const PETROLE = '#1d5c63';
+
+/* l'illustration animée de chaque e-mail (public/email/anim, GIF rendus par tools/emails/animer.cjs) */
+const SCENES: Record<string, string> = {
+  cadenas: 'cadenas', colis: 'colis', camion: 'colis', relais: 'relais', euro: 'euro', banque: 'euro', retour: 'euro', etoile: 'etoiles',
+  bulle: 'bulle', etiquette: 'etiquette', coeur: 'coeur', cle: 'cle', photo: 'photo', alerte: 'alerte', croix: 'alerte', bouclier: 'spray', spray: 'spray',
+};
 
 /* une photo d'annonce dans un e-mail : la version JPEG (les messageries ne lisent pas toutes le WebP) */
 const photoMail = (l: string) => (l.startsWith('/photos/') ? `${abs(l)}?email=1` : abs(l));
 const ligne = (html: string, bas = 24) => `<tr><td style="padding:0 0 ${bas}px 0">${html}</td></tr>`;
 const table = (html: string, style = '') => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:separate;${style}">${html}</table>`;
 
-function modeleBandeau(m: Mail) {
+export function modele(m: Mail) {
   const url = m.lien ? abs(m.lien) : '';
   const ton = m.ton ?? 'info';
+  const [couleur, fond] = TONS[ton];
+  const scene = SCENES[m.icone ?? 'spray'] ?? 'spray';
   const paragraphes = m.texte.split(/\n\n+/).map((p) => `<p style="margin:0 0 14px 0">${e(p).replace(/\n/g, '<br>')}</p>`).join('');
   const preheader = m.texte.replace(/^Bonjour[^\n]*\n+/, '').split(/\n/)[0].slice(0, 140);
 
-  /* le bandeau sombre en tête : pastille, titre en blanc, le parfum (photo, nom, prix) ou l'icône du message */
-  const [pCouleur, pFond] = SOMBRE[ton];
-  const pastilleSombre = m.badge ? `<span style="display:inline-block;padding:6px 12px;border-radius:999px;background:${pFond};color:${pCouleur};font-size:11.5px;font-weight:700;letter-spacing:.7px;text-transform:uppercase">${e(m.badge)}</span>` : '';
-  const titre = `<h1 class="titre" style="margin:14px 0 0;font-size:29px;line-height:1.12;font-weight:700;letter-spacing:-.8px;color:#f5f2ec">${e(m.titre)}</h1>`;
-  const parfum = m.carte
-    ? `<div style="padding-top:20px;font-size:11.5px;color:#a7a29a;letter-spacing:.4px;text-transform:uppercase;font-weight:600">${e(m.carte.maison)}</div>
-       <div style="font-size:18px;line-height:1.25;font-weight:700;color:#f5f2ec;padding:3px 0 4px">${e(m.carte.nom)}</div>
-       <div style="font-size:13px;line-height:1.45;color:#a7a29a">${e(m.carte.details)}</div>
-       ${m.carte.prix ? `<div style="font-size:28px;font-weight:700;color:#ffffff;letter-spacing:-.6px;padding-top:10px">${e(m.carte.prix)}</div>` : ''}`
-    : '';
-  const visuel = m.carte?.photo
-    ? `<img src="${e(photoMail(m.carte.photo))}" width="170" alt="${e(m.carte.nom)}" style="display:block;width:100%;max-width:170px;height:auto;border-radius:16px;border:0">`
-    : m.icone
-      ? `<img src="${abs(`/email/icones/${m.icone}-${ton}.png`)}" width="64" height="64" alt="" style="display:block;border:0;margin-left:auto">`
-      : '';
-  const tete = `<tr><td class="tete" style="background:#1b1a18;border-radius:28px 28px 0 0;padding:30px 30px 30px">${table(`<tr>
-      <td style="vertical-align:${m.carte?.photo ? 'middle' : 'top'}">${pastilleSombre}${titre}${parfum}</td>
-      ${visuel ? `<td width="${m.carte?.photo ? '42%' : '80'}" style="vertical-align:${m.carte?.photo ? 'middle' : 'top'};padding-left:18px">${visuel}</td>` : ''}
-    </tr>`)}</td></tr>`;
+  // l'illustration animée, en tête de la carte, sur toute sa largeur
+  const animation = `<tr><td style="padding:0;line-height:0;font-size:0"><img src="${abs(`/email/anim/${scene}.gif`)}" width="580" alt="" style="display:block;width:100%;max-width:580px;height:auto;border:0;border-radius:28px 28px 0 0"></td></tr>`;
 
-  /* le suivi : une barre en 5 segments, l'étape en cours nommée au-dessus */
-  const suivi = m.suivi
-    ? (() => {
-        const n = m.suivi.etapes.length;
-        const fait = Math.min(m.suivi.fait, n);
-        // ce qui se passe maintenant, en clair (les étapes de la barre disent ce qui est fait)
-        const enCours = n === 5 ? ['Paiement', 'Dépôt du colis en point relais', 'Livraison au point relais', 'Vérification par l\'acheteur', 'Versement au vendeur'][fait] : m.suivi.etapes[fait];
-        const titre = fait >= n ? 'Commande terminée' : `En cours : ${enCours}`;
-        const segments = m.suivi.etapes.map((_, i) => `<td width="${Math.floor(100 / n)}%" style="padding:0 2px"><div style="height:6px;line-height:6px;font-size:0;border-radius:3px;background:${i < fait ? '#1d5c63' : i === fait ? '#8fcbd1' : TRAIT}">&nbsp;</div></td>`).join('');
-        const noms = m.suivi.etapes.map((t, i) => `<td width="${Math.floor(100 / n)}%" align="center" style="padding:8px 1px 0;font-size:11px;line-height:1.25;color:${i <= fait ? ENCRE : '#a19d96'};font-weight:${i === fait ? 700 : 500}">${e(t)}</td>`).join('');
-        return ligne(table(`<tr><td style="padding:16px 16px 14px"><div style="font-size:13px;font-weight:700;color:${ENCRE};padding:0 2px 10px">${e(titre)}</div>${table(`<tr>${segments}</tr><tr>${noms}</tr>`)}</td></tr>`, `border:1px solid ${TRAIT};border-radius:16px`));
-      })()
-    : '';
+  const pastille = m.badge ? ligne(`<span style="display:inline-block;padding:6px 12px;border-radius:999px;background:${fond};color:${couleur};font-size:11.5px;font-weight:700;letter-spacing:.7px;text-transform:uppercase">${e(m.badge)}</span>`, 14) : '';
+  const titre = ligne(`<h1 class="titre" style="margin:0;font-size:30px;line-height:1.12;font-weight:700;letter-spacing:-.9px;color:${ENCRE}">${e(m.titre)}</h1>`, 14);
 
-  /* le récapitulatif : une carte crème, le total en gras */
-  const recap = m.lignes?.length || m.total
-    ? ligne(table(`<tr><td style="padding:18px 20px">${table(`${(m.lignes ?? [])
-        .map(([k, v]) => `<tr><td style="padding:5px 0;font-size:14px;color:${GRIS}">${e(k)}</td><td align="right" style="padding:5px 0 5px 12px;font-size:14px;color:${ENCRE}">${e(v)}</td></tr>`)
-        .join('')}${m.total ? `<tr><td style="padding:12px 0 0;border-top:1px solid ${TRAIT};font-size:15px;font-weight:700;color:${ENCRE}">${e(m.total[0])}</td><td align="right" style="padding:12px 0 0 12px;border-top:1px solid ${TRAIT};font-size:20px;font-weight:700;color:${ENCRE};letter-spacing:-.3px">${e(m.total[1])}</td></tr>` : ''}`)}</td></tr>`, `background:${CREME};border-radius:16px`))
+  // le parfum : sa photo, son nom, son prix
+  const carte = m.carte
+    ? ligne(table(`<tr>
+        ${m.carte.photo ? `<td width="104" style="padding:14px 0 14px 14px;vertical-align:middle"><img src="${e(photoMail(m.carte.photo))}" width="90" height="112" alt="" style="display:block;width:90px;height:112px;border-radius:12px;border:0;background:${CREME}"></td>` : ''}
+        <td style="padding:16px 18px;vertical-align:middle">
+          <div style="font-size:11.5px;color:${GRIS};letter-spacing:.5px;text-transform:uppercase;font-weight:600">${e(m.carte.maison)}</div>
+          <div style="font-size:18px;line-height:1.25;font-weight:700;color:${ENCRE};letter-spacing:-.3px;padding:3px 0 5px">${e(m.carte.nom)}</div>
+          <div style="font-size:13.5px;line-height:1.45;color:${GRIS}">${e(m.carte.details)}</div>
+          ${m.carte.prix ? `<div style="font-size:22px;font-weight:700;color:${ENCRE};letter-spacing:-.4px;padding-top:8px">${e(m.carte.prix)}</div>` : ''}
+        </td></tr>`, `border:1px solid ${TRAIT};border-radius:20px`))
     : '';
 
   const citation = m.citation
     ? ligne(table(`<tr><td style="padding:0 0 6px 4px;font-size:12.5px;font-weight:600;color:${GRIS}">${e(m.citation.qui)}</td></tr><tr><td style="background:${CREME};border-radius:4px 18px 18px 18px;padding:14px 18px;font-size:15.5px;line-height:1.55;color:${ENCRE}">${e(m.citation.texte).replace(/\n/g, '<br>')}</td></tr>`))
     : '';
 
+  /* le suivi : des étapes reliées par un fil, cochées quand elles sont faites, l'étape en cours entourée */
+  const suivi = m.suivi
+    ? (() => {
+        const n = m.suivi.etapes.length;
+        const fait = Math.min(m.suivi.fait, n);
+        const enCours = n === 5 ? ['Paiement', 'Dépôt du colis en point relais', 'Livraison au point relais', 'Vérification par l\'acheteur', 'Versement au vendeur'][fait] : m.suivi.etapes[fait];
+        const largeur = Math.floor(100 / n);
+        const rond = (i: number) => (i < fait
+          ? `<div style="width:30px;height:30px;line-height:30px;border-radius:15px;background:${PETROLE};color:#ffffff;font-size:14px;font-weight:700;text-align:center;margin:0 auto">&#10003;</div>`
+          : i === fait
+            ? `<div style="width:24px;height:24px;border-radius:15px;border:3px solid ${PETROLE};background:#ffffff;margin:0 auto;text-align:center;line-height:24px"><span style="display:inline-block;width:10px;height:10px;border-radius:5px;background:${PETROLE};vertical-align:middle"></span></div>`
+            : `<div style="width:26px;height:26px;border-radius:15px;border:2px solid #d9d4cb;background:#ffffff;margin:0 auto"></div>`);
+        // le fil derrière les ronds : une demi-cellule de chaque côté
+        const fil = (i: number) => `<td width="${largeur}%" style="padding:0;vertical-align:middle"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+            <td width="50%" style="padding:0"><div style="height:3px;line-height:3px;font-size:0;background:${i === 0 ? 'transparent' : i <= fait ? PETROLE : '#e3ded5'}">&nbsp;</div></td>
+            <td style="padding:0">${rond(i)}</td>
+            <td width="50%" style="padding:0"><div style="height:3px;line-height:3px;font-size:0;background:${i === n - 1 ? 'transparent' : i < fait ? PETROLE : '#e3ded5'}">&nbsp;</div></td></tr></table></td>`;
+        const noms = m.suivi.etapes.map((t, i) => `<td width="${largeur}%" align="center" style="padding:8px 1px 0;font-size:11.5px;line-height:1.25;color:${i <= fait ? ENCRE : '#a19d96'};font-weight:${i === fait ? 700 : 500}">${e(t)}</td>`).join('');
+        return ligne(table(`<tr><td style="padding:18px 14px 16px">
+            <div style="font-size:12px;font-weight:600;color:${GRIS};text-transform:uppercase;letter-spacing:.6px;padding:0 4px 4px">${fait >= n ? 'Commande terminée' : 'En ce moment'}</div>
+            ${fait >= n ? '' : `<div style="font-size:16px;font-weight:700;color:${ENCRE};padding:0 4px 16px">${e(enCours)}</div>`}
+            ${table(`<tr>${m.suivi.etapes.map((_, i) => fil(i)).join('')}</tr><tr>${noms}</tr>`)}
+          </td></tr>`, `background:${CREME};border-radius:20px`));
+      })()
+    : '';
+
+  const recap = m.lignes?.length || m.total
+    ? ligne(table(`<tr><td style="padding:18px 20px">${table(`${(m.lignes ?? [])
+        .map(([k, v]) => `<tr><td style="padding:5px 0;font-size:14px;color:${GRIS}">${e(k)}</td><td align="right" style="padding:5px 0 5px 12px;font-size:14px;color:${ENCRE}">${e(v)}</td></tr>`)
+        .join('')}${m.total ? `<tr><td style="padding:12px 0 0;border-top:1px solid ${TRAIT};font-size:15px;font-weight:700;color:${ENCRE}">${e(m.total[0])}</td><td align="right" style="padding:12px 0 0 12px;border-top:1px solid ${TRAIT};font-size:22px;font-weight:700;color:${ENCRE};letter-spacing:-.4px">${e(m.total[1])}</td></tr>` : ''}`)}</td></tr>`, `border:1px solid ${TRAIT};border-radius:20px`))
+    : '';
+
   const points = m.points?.length
     ? ligne(table(m.points
-        .map(([t, d], i) => `<tr><td width="44" style="vertical-align:top;padding:0 0 16px"><div style="width:32px;height:32px;line-height:32px;border-radius:16px;background:#e8f2f3;color:#1d5c63;font-size:14px;font-weight:700;text-align:center">${i + 1}</div></td><td style="vertical-align:top;padding:5px 0 16px;font-size:14.5px;line-height:1.5;color:#3a3a3c"><strong style="color:${ENCRE};font-size:15px">${e(t)}</strong><br>${e(d)}</td></tr>`)
+        .map(([t, d], i) => `<tr><td width="48" style="vertical-align:top;padding:0 0 16px"><div style="width:34px;height:34px;line-height:34px;border-radius:17px;background:${PETROLE};color:#ffffff;font-size:15px;font-weight:700;text-align:center">${i + 1}</div></td><td style="vertical-align:top;padding:5px 0 16px;font-size:14.5px;line-height:1.5;color:#3a3a3c"><strong style="color:${ENCRE};font-size:15.5px">${e(t)}</strong><br>${e(d)}</td></tr>`)
         .join('')), 8)
     : '';
 
-  /* le bouton : pleine largeur, facile au doigt */
+  // le bouton : pétrole (la couleur du site), pleine largeur, facile au doigt
   const bouton = url
-    ? ligne(table(`<tr><td align="center" style="border-radius:14px;background:${ENCRE}"><a href="${e(url)}" style="display:block;padding:16px 20px;font-family:${POLICE};font-size:16px;font-weight:600;color:#ffffff;text-decoration:none;border-radius:14px">${e(m.bouton || 'Voir sur Respray')}&nbsp;&nbsp;&rarr;</a></td></tr>`), m.note ? 22 : 4)
+    ? ligne(table(`<tr><td align="center" style="border-radius:16px;background:${PETROLE}"><a href="${e(url)}" style="display:block;padding:17px 20px;font-family:${POLICE};font-size:16px;font-weight:600;color:#ffffff;text-decoration:none;border-radius:16px">${e(m.bouton || 'Voir sur Respray')}&nbsp;&nbsp;&rarr;</a></td></tr>`), m.note ? 22 : 4)
     : '';
 
   const note = m.note
-    ? ligne(table(`<tr><td width="58" style="padding:14px 0 14px 16px;vertical-align:middle"><img src="${abs('/email/bouclier.png')}" width="40" height="40" alt="" style="display:block;border:0"></td><td style="padding:14px 18px 14px 12px;font-size:13.5px;line-height:1.5;color:#14532d">${e(m.note)}</td></tr>`, 'background:#e6f4ec;border-radius:16px'), 4)
+    ? ligne(table(`<tr><td width="58" style="padding:14px 0 14px 16px;vertical-align:middle"><img src="${abs('/email/bouclier.png')}" width="40" height="40" alt="" style="display:block;border:0"></td><td style="padding:14px 18px 14px 12px;font-size:13.5px;line-height:1.5;color:#14532d">${e(m.note)}</td></tr>`, 'background:#e6f4ec;border-radius:18px'), 4)
     : '';
 
+  // les trois promesses de Respray, en icônes, sous la carte
+  const promesse = (icone: string, t: string) => `<td width="33%" align="center" style="vertical-align:top;padding:0 6px"><img src="${abs(`/email/icones/${icone}-info.png`)}" width="40" height="40" alt="" style="display:block;border:0;margin:0 auto 8px"><div style="font-size:12px;line-height:1.35;font-weight:600;color:${ENCRE}">${t}</div></td>`;
+
   const html = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light"><title>${e(m.titre)}</title>
-<style>@media (max-width:480px){.carte{padding:24px 20px 22px!important}.tete{padding:24px 20px 24px!important}.titre{font-size:24px!important}}</style></head>
-<body style="margin:0;padding:0;background:${CREME};-webkit-text-size-adjust:100%">
-<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:${CREME}">${e(preheader)}&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${CREME}"><tr><td align="center" style="padding:26px 12px 36px">
+<style>@media (max-width:480px){.corps{padding:26px 20px 24px!important}.titre{font-size:25px!important}}</style></head>
+<body style="margin:0;padding:0;background:${FOND};-webkit-text-size-adjust:100%">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:${FOND}">${e(preheader)}&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${FOND}"><tr><td align="center" style="padding:26px 12px 36px">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:580px;font-family:${POLICE};color:${ENCRE}">
-    <tr><td style="padding:2px 6px 20px"><a href="${SITE}" style="text-decoration:none"><img src="${abs('/email/logo-pastille.png')}" width="140" height="44" alt="respray" style="display:block;border:0"></a></td></tr>
-    ${tete}
-    <tr><td class="carte" style="background:#ffffff;border-radius:0 0 28px 28px;padding:28px 30px 28px">
-      ${table(`${ligne(`<div style="font-size:15.5px;line-height:1.6;color:#3a3a3c">${paragraphes}</div>`, 10)}
-        ${citation}${suivi}${recap}${points}${bouton}${note}`)}
+    <tr><td align="center" style="padding:0 0 22px"><a href="${SITE}" style="text-decoration:none"><img src="${abs('/email/logo.png')}" width="112" alt="respray" style="display:block;border:0;height:auto;margin:0 auto"></a></td></tr>
+    <tr><td style="background:#ffffff;border-radius:28px;box-shadow:0 18px 40px -26px rgba(20,40,40,.35)">
+      ${table(`${animation}<tr><td class="corps" style="padding:30px 30px 28px">${table(`${pastille}${titre}
+        ${ligne(`<div style="font-size:15.5px;line-height:1.6;color:#3a3a3c">${paragraphes}</div>`, 10)}
+        ${citation}${carte}${suivi}${recap}${points}${bouton}${note}`)}</td></tr>`)}
     </td></tr>
-    <tr><td align="center" style="padding:28px 16px 0">
-      <img src="${abs('/email/symbole.png')}" width="26" height="26" alt="" style="display:block;border:0;margin:0 auto 10px;opacity:.8">
-      <div style="font-size:13px;font-weight:600;color:${ENCRE}">Le parfum de seconde main, sans le doute.</div>
-      <div style="font-size:12px;line-height:1.7;color:${GRIS};padding-top:4px">Vérifié avant d'être en ligne · Paiement bloqué · 7 jours pour vérifier</div>
-      <div style="font-size:12px;line-height:1.7;padding-top:10px"><a href="${SITE}/commandes" style="color:${GRIS};text-decoration:underline">Mes commandes</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="${SITE}/activite" style="color:${GRIS};text-decoration:underline">Activité</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="${SITE}/comment-ca-marche" style="color:${GRIS};text-decoration:underline">Comment ça marche</a></div>
+    <tr><td style="padding:28px 8px 0">${table(`<tr>${promesse('bouclier', 'Vérifié avant<br>d\'être en ligne')}${promesse('cadenas', 'Paiement<br>bloqué')}${promesse('relais', '7 jours<br>pour vérifier')}</tr>`)}</td></tr>
+    <tr><td align="center" style="padding:26px 16px 0">
+      <div style="font-size:12px;line-height:1.7"><a href="${SITE}/commandes" style="color:${GRIS};text-decoration:underline">Mes commandes</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="${SITE}/activite" style="color:${GRIS};text-decoration:underline">Activité</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="${SITE}/comment-ca-marche" style="color:${GRIS};text-decoration:underline">Comment ça marche</a></div>
       <div style="font-size:11.5px;line-height:1.6;color:#9a968f;padding-top:12px">${e(m.pied)}<br>${e(SOCIETE.nom)} · ${e(SOCIETE.siege)}</div>
     </td></tr>
   </table>
@@ -160,6 +178,7 @@ function modeleBandeau(m: Mail) {
     m.titre,
     '',
     m.texte,
+    m.citation ? `\n${m.citation.qui} : « ${m.citation.texte} »` : '',
     m.carte ? `\n${m.carte.maison} · ${m.carte.nom} · ${m.carte.details}${m.carte.prix ? ` · ${m.carte.prix}` : ''}` : '',
     m.suivi ? `Suivi : ${m.suivi.etapes.map((t, i) => (i < m.suivi!.fait ? `✓ ${t}` : t)).join(' → ')}` : '',
     ...(m.lignes ?? []).map(([k, v]) => `${k} : ${v}`),
@@ -173,10 +192,6 @@ function modeleBandeau(m: Mail) {
     .join('\n');
   return {html, texte: brut};
 }
-export function modele(m: Mail) {
-  return modeleBandeau(m);
-}
-
 
 export async function envoyer({a, sujet, type, membreId, contenu}: {a: string; sujet: string; type: string; membreId?: number | null; contenu: {html: string; texte: string}}) {
   const t = transport();
