@@ -69,8 +69,6 @@ export type Mail = {
 };
 
 const POLICE = "Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
-// [couleur du texte, fond teinté] : vert = c'est fait, ambre = à faire, rouge = problème, pétrole (l'accent du site) = info
-const TONS: Record<Ton, [string, string]> = {ok: ['#1a7f4b', '#e6f4ec'], action: ['#8a4b0b', '#fbefe2'], alerte: ['#b3261e', '#fbe9e7'], info: ['#1d5c63', '#e8f2f3']};
 const ENCRE = '#1d1d1f';
 const GRIS = '#6e6e73';
 const TRAIT = '#ece8e1';
@@ -91,8 +89,6 @@ const table = (html: string, style = '') => `<table role="presentation" width="1
 
 export function modele(m: Mail) {
   const url = m.lien ? abs(m.lien) : '';
-  const ton = m.ton ?? 'info';
-  const [couleur, fond] = TONS[ton];
   const scene = SCENES[m.icone ?? 'spray'] ?? 'spray';
   const paragraphes = m.texte.split(/\n\n+/).map((p) => `<p style="margin:0 0 14px 0">${e(p).replace(/\n/g, '<br>')}</p>`).join('');
   const preheader = m.texte.replace(/^Bonjour[^\n]*\n+/, '').split(/\n/)[0].slice(0, 140);
@@ -100,7 +96,6 @@ export function modele(m: Mail) {
   // l'illustration animée, en tête de la carte, sur toute sa largeur ; le logo (blanc) est dans l'image : lisible en mode sombre
   const animation = `<tr><td style="padding:0;line-height:0;font-size:0"><a href="${SITE}" style="text-decoration:none"><img src="${image(`/email/anim/${scene}.gif`)}" width="580" alt="Respray" style="display:block;width:100%;max-width:580px;height:auto;border:0;border-radius:28px 28px 0 0"></a></td></tr>`;
 
-  const pastille = m.badge ? ligne(`<span style="display:inline-block;padding:6px 12px;border-radius:999px;background:${fond};color:${couleur};font-size:11.5px;font-weight:700;letter-spacing:.7px;text-transform:uppercase">${e(m.badge)}</span>`, 14) : '';
   const titre = ligne(`<h1 class="titre" style="margin:0;font-size:30px;line-height:1.12;font-weight:700;letter-spacing:-.9px;color:${ENCRE}">${e(m.titre)}</h1>`, 14);
 
   // le parfum : sa photo, son nom, son prix
@@ -176,7 +171,7 @@ export function modele(m: Mail) {
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${FOND}"><tr><td align="center" style="padding:26px 12px 36px">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:580px;font-family:${POLICE};color:${ENCRE}">
     <tr><td style="background:#ffffff;border-radius:28px;box-shadow:0 18px 40px -26px rgba(20,40,40,.35)">
-      ${table(`${animation}<tr><td class="corps" style="padding:30px 30px 28px">${table(`${pastille}${titre}
+      ${table(`${animation}<tr><td class="corps" style="padding:30px 30px 28px">${table(`${titre}
         ${ligne(`<div style="font-size:15.5px;line-height:1.6;color:#3a3a3c">${paragraphes}</div>`, 10)}
         ${citation}${carte}${suivi}${recap}${points}${bouton}${note}`)}</td></tr>`)}
     </td></tr>
@@ -226,7 +221,7 @@ export async function envoyer({a, sujet, type, membreId, contenu}: {a: string; s
 
 /* ——— l'e-mail qui accompagne une notification de l'activité ———
    Le texte de la notification donne le message ; l'objet (annonce ou commande, tiré du lien) donne la carte du parfum,
-   le suivi et le récapitulatif ; une table de règles donne le titre, la pastille et sa couleur. */
+   le suivi et le récapitulatif ; une table de règles donne le titre, le ton et l'animation. */
 const ESSENTIELS = new Set(['achat', 'vente', 'litige', 'annonce']); // toujours envoyés
 const TYPES = new Set(['achat', 'vente', 'litige', 'annonce', 'envie', 'offre', 'message']);
 
