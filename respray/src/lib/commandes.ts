@@ -203,7 +203,7 @@ export async function taches() {
   // le suivi Mondial Relay des colis en route
   if (!simule()) {
     for (const c of await db.select().from(schema.commandes).where(and(inArray(schema.commandes.statut, ['payee', 'expediee']), eq(schema.commandes.mode, 'relais')))) {
-      if (!c.etiquette) continue;
+      if (!c.etiquette || c.etiquette === 'EN_COURS') continue;
       const etat = await suivre(c.etiquette).catch(() => null);
       if (etat === 'depose' && c.statut === 'payee') { await deposee(c); fait.push(`commande ${c.id} déposée`); }
       if (etat === 'arrive' || etat === 'retire') { await livree(c); fait.push(`commande ${c.id} arrivée au point relais`); }

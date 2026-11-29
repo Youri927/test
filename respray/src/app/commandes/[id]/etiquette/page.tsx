@@ -5,6 +5,7 @@ import {db, schema} from '@/db';
 import {exigerMembre} from '@/lib/auth';
 import {simule} from '@/lib/envoi';
 import {obtenirEtiquette} from '@/app/actions/commandes';
+import {BoutonEnvoi} from '@/components/BoutonEnvoi';
 
 export const metadata = {title: 'Étiquette'};
 export const dynamic = 'force-dynamic';
@@ -37,6 +38,16 @@ export default async function Etiquette({params, searchParams}: {params: Promise
       );
     }
     if (c.statut !== 'payee') notFound();
+    if (c.etiquette === 'EN_COURS') {
+      return (
+        <div className="env page page-etroite">
+          <p className="surtitre">Commande {c.id}</p>
+          <h1 className="titre-page">Création de l&apos;étiquette…</h1>
+          <p className="chapo">Mondial Relay prépare votre étiquette. Rechargez la page dans quelques secondes.</p>
+          <Link className="btn btn-noir" href={`/commandes/${c.id}/etiquette`}>Recharger</Link>
+        </div>
+      );
+    }
     const e = m.expediteur;
     return (
       <div className="env page page-etroite">
@@ -58,7 +69,7 @@ export default async function Etiquette({params, searchParams}: {params: Promise
           <label htmlFor="tel">Téléphone</label>
           <input id="tel" name="tel" className="champ" type="tel" autoComplete="tel" defaultValue={e?.tel} placeholder="06 12 34 56 78" required />
           <p className="aide">Mondial Relay l&apos;utilise seulement en cas de souci avec le colis.</p>
-          <button className="btn btn-noir btn-large" type="submit">Créer mon étiquette</button>
+          <BoutonEnvoi className="btn btn-noir btn-large" enCours="Création de l'étiquette…">Créer mon étiquette</BoutonEnvoi>
         </form>
         <p className="aide">Le colis part vers : {c.relais.nom}, {c.relais.cp} {c.relais.ville}.</p>
       </div>

@@ -204,6 +204,7 @@ export async function relireVersements() {
 
 /* ——— l'étiquette Mondial Relay : le vendeur donne son adresse d'expéditeur (gardée pour les prochaines fois), Respray
    crée l'expédition prépayée vers le point relais de l'acheteur ——— */
+const EN_COURS = 'EN_COURS';
 export async function obtenirEtiquette(f: FormData) {
   const id = num(f, 'id');
   const m = await exigerMembre(`/commandes/${id}/etiquette`);
@@ -215,14 +216,18 @@ export async function obtenirEtiquette(f: FormData) {
   await db.update(schema.membres).set({expediteur: exp}).where(eq(schema.membres.id, m.id));
   const acheteur = await db.query.membres.findFirst({where: eq(schema.membres.id, c.acheteurId)});
   const annonceC = await db.query.annonces.findFirst({where: eq(schema.annonces.id, c.annonceId)});
+  // on réserve la commande AVANT d'appeler Mondial Relay : un double clic (ou deux onglets) ne doit créer qu'une seule
+  // étiquette, car chaque étiquette créée est débitée du solde prépayé
+  const reservee = await db.update(schema.commandes).set({etiquette: EN_COURS}).where(and(eq(schema.commandes.id, c.id), isNull(schema.commandes.etiquette))).returning({id: schema.commandes.id});
+  if (!reservee.length) redirect(`/commandes/${id}/etiquette`);
   let ok = false;
   let code = '';
   try {
     const e = await creerExpedition(c.id, exp, {nom: `${acheteur?.prenom ?? ''} ${acheteur?.nom ?? ''}`.trim() || acheteur?.pseudo || 'Client', email: acheteur?.email ?? '', relais: c.relais}, c.assurance > 0, COLIS[annonceC ? taillecolis(annonceC) : 'grand'].poids);
-    // seulement si personne ne l'a créée entre-temps (double clic)
-    await db.update(schema.commandes).set({etiquette: e.numero, etiquettePdf: e.pdf}).where(and(eq(schema.commandes.id, c.id), isNull(schema.commandes.etiquette)));
+    await db.update(schema.commandes).set({etiquette: e.numero, etiquettePdf: e.pdf}).where(and(eq(schema.commandes.id, c.id), eq(schema.commandes.etiquette, EN_COURS)));
     ok = true;
   } catch (err) {
+    await db.update(schema.commandes).set({etiquette: null}).where(and(eq(schema.commandes.id, c.id), eq(schema.commandes.etiquette, EN_COURS)));
     console.error('étiquette Mondial Relay', c.id, err);
     code = ((err as Error).message.match(/code (\d+)/) || [])[1] ?? '';
   }
