@@ -8,8 +8,6 @@ import {FormEnvie} from '@/components/Envie';
 import {tousLesParfums, lienParfum} from '@/lib/catalogue';
 import {demande} from '@/lib/marche';
 import {normal} from '@/lib/regles';
-import {design} from '@/lib/design';
-import {CarteVitrine} from '@/components/atelier/Carte';
 
 export const metadata = {
   title: 'Parfums d\'occasion : toutes les annonces vérifiées',
@@ -48,34 +46,8 @@ export default async function Parfums({searchParams}: {searchParams: Promise<Q>}
     else p.delete(k);
     return `/parfums?${p}`;
   };
-  const v2 = (await design()) === '2';
-  const effacer = f.maison || f.genre || f.etat || f.prix || q;
   return (
-    <div className={v2 ? 'vt-catalogue' : 'env page'}>
-      {v2 ? (
-        <>
-          <header className="vt-cat-tete">
-            <p className="vt-eyebrow"><span className="vt-pouls" />{liste.length} annonce{liste.length > 1 ? 's' : ''} en ligne</p>
-            <h1 className="vt-cat-titre">{q ? <>« {q} »</> : <>Tous les <span className="serif">parfums.</span></>}</h1>
-            <p className="vt-cat-sous">{q ? 'Les annonces qui correspondent à votre recherche.' : 'Chacun vérifié par l\'équipe avant d\'être en ligne. Paiement bloqué, 7 jours pour vérifier.'}</p>
-            <nav className="vt-maisons" aria-label="Maisons">
-              <Link href={filtre('maison', '')} aria-current={!f.maison ? 'true' : undefined}>Toutes</Link>
-              {maisons.map((x) => <Link key={x.nom} href={filtre('maison', x.nom)} aria-current={f.maison === x.nom ? 'true' : undefined}>{x.nom}</Link>)}
-            </nav>
-          </header>
-          <form className="vt-filtres" action="/parfums">
-            <label className="vt-filtre-q"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" /><path d="M15 15l5 5" /></svg><input type="search" name="q" defaultValue={q} placeholder="Un parfum, une maison…" aria-label="Rechercher" /></label>
-            {f.maison ? <input type="hidden" name="maison" value={f.maison} /> : null}
-            <select name="genre" defaultValue={f.genre || ''} aria-label="Pour"><option value="">Pour tous</option><option>Femme</option><option>Homme</option><option>Mixte</option></select>
-            <select name="etat" defaultValue={f.etat || ''} aria-label="État"><option value="">Neufs et entamés</option><option value="neuf">Neufs</option><option value="entame">Entamés</option></select>
-            <input name="prix" inputMode="numeric" defaultValue={f.prix || ''} placeholder="Prix max €" aria-label="Prix maximum" />
-            <select name="tri" defaultValue={f.tri || ''} aria-label="Trier"><option value="">Les plus récentes</option><option value="prix">Prix croissant</option><option value="ml">Prix au millilitre</option></select>
-            <button type="submit">Filtrer</button>
-            {effacer ? <Link className="vt-effacer" href="/parfums">Effacer</Link> : null}
-          </form>
-        </>
-      ) : null}
-      {v2 ? null : <>
+    <div className="env page">
       <h1 className="titre-page">{q ? `« ${q} »` : 'Parfums'}</h1>
       <p className="chapo">{liste.length} annonce{liste.length > 1 ? 's' : ''} en ligne{q ? '' : ', chacune vérifiée par l\'équipe'}.</p>
       <form className="recherche-filtres" action="/parfums">
@@ -88,10 +60,8 @@ export default async function Parfums({searchParams}: {searchParams: Promise<Q>}
         <button className="btn btn-noir" type="submit">Filtrer</button>
       </form>
       {f.maison || f.genre || f.etat || f.prix || q ? <p className="aide"><Link className="lien-souligne" href="/parfums">Effacer les filtres</Link>{f.maison ? <> · <Link className="lien-souligne" href={filtre('maison', '')}>sans « {f.maison} »</Link></> : null}</p> : null}
-      </>}
       {liste.length ? (
-        v2 ? <div className="vt-grille">{liste.map((a) => <CarteVitrine key={a.id} a={a} favori={favs.has(a.id)} connecte={!!m} />)}</div>
-        : <div className="grille resultats">{liste.map((a) => <Carte key={a.id} a={a} favori={favs.has(a.id)} connecte={!!m} />)}</div>
+        <div className="grille resultats">{liste.map((a) => <Carte key={a.id} a={a} favori={favs.has(a.id)} connecte={!!m} />)}</div>
       ) : q ? (
         <div className="vide-demande">
           <h2 className="h2">Personne ne le vend encore.</h2>

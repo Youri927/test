@@ -1,10 +1,9 @@
 import type {Metadata, Viewport} from 'next';
 import Link from 'next/link';
-import {design} from '@/lib/design';
+import {cookies} from 'next/headers';
 import './globals.css';
 import './site.css';
 import './atelier.css';
-import './vitrine.css';
 import {Logo, Symbole} from '@/components/Logo';
 import {moi} from '@/lib/auth';
 import {deconnexion} from './actions/compte';
@@ -13,9 +12,6 @@ import {MenuCompte} from '@/components/MenuCompte';
 import {LienTrustpilot} from '@/components/Trustpilot';
 import {Apparitions, BoutonTheme, SCRIPT_THEME} from '@/components/Ambiance';
 import {Mouvement} from '@/components/Mouvement';
-import {EnteteVitrine} from '@/components/atelier/Entete';
-import {db, schema} from '@/db';
-import {eq} from 'drizzle-orm';
 
 const SITE = process.env.SITE_URL || 'https://respray.fr';
 const DESCRIPTION = 'Achetez et vendez du parfum de seconde main entre particuliers : chaque annonce est vérifiée par l\'équipe avant d\'être en ligne, votre paiement reste bloqué et vous avez 7 jours pour vérifier. Pour le vendeur, 5 % de commission seulement.';
@@ -36,16 +32,14 @@ export default async function Racine({children}: {children: React.ReactNode}) {
   const m = await moi();
   const n = m ? await nonLues(m.id) : 0;
   // la refonte « Atelier » : par cookie (aperçu, /apercu-design), ou pour tous avec DESIGN_PAR_DEFAUT=2
-  const version = await design();
-  // la refonte : les maisons en vente, proposées dans la recherche plein écran
-  const maisonsEnVente = version === '2' ? (await db.selectDistinct({nom: schema.annonces.maisonNom}).from(schema.annonces).where(eq(schema.annonces.statut, 'publiee'))).map((x) => x.nom).sort((a, b) => a.localeCompare(b, 'fr')) : [];
+  const choix = (await cookies()).get('respray-design')?.value;
+  const design = choix === '2' || choix === '1' ? choix : process.env.DESIGN_PAR_DEFAUT === '2' ? '2' : '1';
   return (
-    <html lang="fr" data-design={version} suppressHydrationWarning>
+    <html lang="fr" data-design={design} suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{__html: SCRIPT_THEME}} /></head>
       <body>
         <Apparitions />
         <Mouvement />
-        {version === '2' ? <EnteteVitrine m={m ? {prenom: m.prenom, pseudo: m.pseudo, equipe: m.role === 'equipe'} : null} n={n} maisons={maisonsEnVente} /> : (
         <header className="entete">
           <div className="env entete-in">
             <Link className="logo" href="/" aria-label="Respray, accueil">
@@ -69,7 +63,6 @@ export default async function Racine({children}: {children: React.ReactNode}) {
             <BoutonTheme />
           </div>
         </header>
-        )}
         <main id="vue">{children}</main>
         <footer className="pied pied-signature">
           <div className="env pied-in">

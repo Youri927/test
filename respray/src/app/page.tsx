@@ -12,9 +12,6 @@ import {Bouclier} from '@/components/Bouclier';
 import {Vaporise, Ico} from '@/components/Visuels';
 import {Direct, Ruban, Anatomie, Reception} from '@/components/Accueil';
 import {BlocTrustpilot} from '@/components/Trustpilot';
-import {design} from '@/lib/design';
-import {Scene, Defile, Recit} from '@/components/atelier/Accueil';
-import {CarteVitrine} from '@/components/atelier/Carte';
 
 export const dynamic = 'force-dynamic';
 
@@ -55,77 +52,6 @@ export default async function Accueil() {
 
   // les images du haut de l'accueil sont demandées en premier, avant le reste de la page
   for (const src of [...pileSrc, demo('vendre.webp'), demo('vendre-sombre.webp')]) preload(src, {as: 'image', fetchPriority: 'high'});
-
-  // la refonte « Vitrine » (aperçu : /apercu-design) : mêmes données, autre mise en page
-  if ((await design()) === '2') {
-    const flottants = pile.length === 3
-      ? pile.map((a) => ({src: `/photos/${a.photos.face}`, href: `/annonces/${a.id}`, nom: a.parfumNom, prix: `${a.prix} €`}))
-      : pileSrc.map((src) => ({src, href: '/parfums', nom: '', prix: ''}));
-    return (
-      <>
-        <script type="application/ld+json" dangerouslySetInnerHTML={{__html: JSON.stringify(LD).replace(/</g, '\\u003c')}} />
-        <Scene enLigne={annonces.length} flottants={flottants}>
-          <form className="vt-cherche" action="/parfums" role="search">
-            <label className="vh" htmlFor="q-hero">Rechercher un parfum ou une maison</label>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" /><path d="M15 15l5 5" /></svg>
-            <input id="q-hero" name="q" type="search" placeholder="Baccarat Rouge, Santal 33, Amouage…" autoComplete="off" />
-            <button type="submit">Rechercher</button>
-          </form>
-          <div className="vt-scene-actions"><Link className="vt-lien-clair" href="/vendre">Vous vendez ? <b>Mettre en ligne un parfum</b></Link></div>
-        </Scene>
-        <Defile maisons={maisons} />
-
-        <section className="vt-vitrine" id="vt-vitrine">
-          <div className="vt-tete-section">
-            <div>
-              <p className="vt-eyebrow vt-eyebrow-sombre">En ce moment</p>
-              <h2 className="vt-titre-section">Vérifiés, <span className="serif">prêts à partir.</span></h2>
-            </div>
-            <p className="vt-tete-aide">{moyenne ? `En moyenne ${moyenne} % moins cher que neuf, au millilitre. ` : ''}Chaque annonce a été vérifiée avant d&apos;apparaître ici.</p>
-          </div>
-          {annonces.length ? (
-            <div className="vt-bento">{annonces.slice(0, 9).map((a, k) => <CarteVitrine key={a.id} a={a} favori={favs.has(a.id)} connecte={!!m} grande={k === 0} />)}</div>
-          ) : (
-            <div className="vt-vide"><h3>Les premières annonces arrivent.</h3><p>Chacune est vérifiée avant d&apos;apparaître ici. Laissez votre adresse : on vous écrit dès qu&apos;il y a du choix.</p><FormAttente envie="acheter" /></div>
-          )}
-          {annonces.length ? <Link className="vt-bouton-large" href="/parfums">Voir les {annonces.length} annonce{annonces.length > 1 ? 's' : ''} <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></Link> : null}
-        </section>
-
-        <Recit />
-
-        <section className="vt-chiffres">
-          <div><b data-compte>{pub}</b><span>annonces publiées ces 30 jours</span></div>
-          <div><b data-compte>{ref}</b><span>refusées, raisons publiques</span></div>
-          <div><b>{moyenne ? <><span data-compte>{moyenne}</span> %</> : '7 j'}</b><span>{moyenne ? 'moins cher que neuf, en moyenne' : 'pour vérifier, flacon en main'}</span></div>
-          <Link className="vt-lien-fleche" href="/verification">Nos chiffres de vérification <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></Link>
-        </section>
-
-        <section className="vt-duo">
-          <Link className="vt-panneau vt-panneau-vendre" href="/vendre">
-            <div>
-              <p className="vt-eyebrow">Vendre</p>
-              <h2>Il dort dans un placard&nbsp;? <span className="serif">Vendez-le.</span></h2>
-              <p>Six photos, une vérification, et il est en ligne. 5 % de commission seulement, 0 % pour les vendeurs fondateurs.</p>
-              <span className="vt-bouton">Vendre un parfum <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></span>
-            </div>
-            <div className="vt-panneau-flacon" aria-hidden="true"><img src="/atelier/flacon.webp" alt="" width={342} height={523} /><span className="vt-jet" /><span className="vt-brume" /><span className="vt-brume vt-brume-2" /></div>
-          </Link>
-          <Link className="vt-panneau vt-panneau-placard" href="/placard">
-            <div>
-              <p className="vt-eyebrow vt-eyebrow-sombre">Le placard</p>
-              <h2>Combien valent <span className="serif">vos parfums&nbsp;?</span></h2>
-              <p>Ajoutez ceux que vous avez, même entamés : on estime chacun d&apos;après la cote.</p>
-              <span className="vt-bouton vt-bouton-sombre">Estimer mon placard <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></span>
-            </div>
-            <div className="vt-jauges" aria-hidden="true">{([['Baccarat Rouge 540', 78], ['Santal 33', 52], ['Aventus', 64]] as const).map(([t, v]) => <span key={t} style={{'--v': `${v}%`} as React.CSSProperties}><b>{t}</b><i /></span>)}</div>
-          </Link>
-        </section>
-
-        <Reception />
-        <section className="vt-avis"><BlocTrustpilot /></section>
-      </>
-    );
-  }
 
   return (
     <>
