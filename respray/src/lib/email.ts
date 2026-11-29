@@ -203,14 +203,14 @@ export function modele(m: Mail) {
   return {html, texte: brut};
 }
 
-export async function envoyer({a, sujet, type, membreId, contenu}: {a: string; sujet: string; type: string; membreId?: number | null; contenu: {html: string; texte: string}}) {
+export async function envoyer({a, nom, cci, sujet, type, membreId, contenu}: {a: string; nom?: string; cci?: string; sujet: string; type: string; membreId?: number | null; contenu: {html: string; texte: string}}) {
   const t = transport();
   if (!t) {
     await db.insert(schema.emails).values({membreId: membreId ?? null, a, sujet, type, statut: 'simule'});
     return;
   }
   try {
-    await t.sendMail({from: EXPEDITEUR, replyTo: REPONSE, to: a, subject: sujet, html: contenu.html, text: contenu.texte});
+    await t.sendMail({from: EXPEDITEUR, replyTo: REPONSE, to: nom ? {name: nom, address: a} : a, ...(cci ? {bcc: cci} : {}), subject: sujet, html: contenu.html, text: contenu.texte});
     if (process.env.SMTP_HOST === 'json') console.log('E-MAIL (test) :', JSON.stringify({to: a, subject: sujet, text: contenu.texte}));
     await db.insert(schema.emails).values({membreId: membreId ?? null, a, sujet, type, statut: 'envoye'});
   } catch (err) {
@@ -326,8 +326,13 @@ export async function emailActivite(membreId: number, type: string, texte: strin
   const titre = r?.[1] ?? 'Du nouveau sur Respray';
   const ctx = await contexte(lien || '', m.id);
   const sujet = type === 'envie' ? texte.split(/(?<=[.!?])\s/)[0].replace(/\.$/, '') : titre;
+  // Trustpilot (Service Mail Automatique) : l'e-mail « votre avis compte », envoyé à la fin d'une commande, part aussi
+  // en copie cachée à l'adresse Trustpilot de Respray, qui invite l'acheteur à noter Respray. Seulement pour les membres
+  // qui acceptent les e-mails facultatifs.
+  const trustpilot = process.env.TRUSTPILOT_CCI && m.emailsActivite && /^Comment s'est passée votre commande/.test(texte) ? process.env.TRUSTPILOT_CCI : undefined;
   await envoyer({
     a: m.email,
+    ...(trustpilot ? {cci: trustpilot, nom: `${m.prenom} ${m.nom}`.trim() || m.pseudo} : {}),
     sujet: sujet.slice(0, 110),
     type,
     membreId: m.id,
