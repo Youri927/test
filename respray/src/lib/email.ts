@@ -7,6 +7,9 @@ import 'server-only';
    avec sa photo, le suivi de la commande, le récapitulatif, le bouclier, un bouton noir. Tableaux et styles en ligne :
    c'est ce que lisent Gmail, Outlook et Apple Mail. Les images sont servies par le site (public/email). */
 import nodemailer, {type Transporter} from 'nodemailer';
+import {createHash} from 'crypto';
+import {readFileSync} from 'fs';
+import {join} from 'path';
 import {and, eq, gt} from 'drizzle-orm';
 import {db, schema} from '@/db';
 import {SOCIETE} from '@/lib/legal';
@@ -30,6 +33,19 @@ function transport() {
 
 const e = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const abs = (l: string) => (l.startsWith('http') ? l : SITE + l);
+
+/* une image des e-mails (public/email/…), avec l'empreinte de son contenu dans l'adresse : Gmail et les autres
+   messageries gardent les images en cache d'après leur adresse ; quand une image change, son adresse change aussi */
+const empreintes = new Map<string, string>();
+function image(chemin: string) {
+  if (!empreintes.has(chemin)) {
+    let v = '';
+    try { v = createHash('sha1').update(readFileSync(join(process.cwd(), 'public', chemin))).digest('hex').slice(0, 10); } catch { /* fichier introuvable : adresse sans empreinte */ }
+    empreintes.set(chemin, v);
+  }
+  const v = empreintes.get(chemin);
+  return SITE + chemin + (v ? `?v=${v}` : '');
+}
 
 /* ——— le modèle ——— */
 export type Ton = 'ok' | 'action' | 'alerte' | 'info';
@@ -82,7 +98,7 @@ export function modele(m: Mail) {
   const preheader = m.texte.replace(/^Bonjour[^\n]*\n+/, '').split(/\n/)[0].slice(0, 140);
 
   // l'illustration animée, en tête de la carte, sur toute sa largeur
-  const animation = `<tr><td style="padding:0;line-height:0;font-size:0"><img src="${abs(`/email/anim/${scene}.gif`)}" width="580" alt="" style="display:block;width:100%;max-width:580px;height:auto;border:0;border-radius:28px 28px 0 0"></td></tr>`;
+  const animation = `<tr><td style="padding:0;line-height:0;font-size:0"><img src="${image(`/email/anim/${scene}.gif`)}" width="580" alt="" style="display:block;width:100%;max-width:580px;height:auto;border:0;border-radius:28px 28px 0 0"></td></tr>`;
 
   const pastille = m.badge ? ligne(`<span style="display:inline-block;padding:6px 12px;border-radius:999px;background:${fond};color:${couleur};font-size:11.5px;font-weight:700;letter-spacing:.7px;text-transform:uppercase">${e(m.badge)}</span>`, 14) : '';
   const titre = ligne(`<h1 class="titre" style="margin:0;font-size:30px;line-height:1.12;font-weight:700;letter-spacing:-.9px;color:${ENCRE}">${e(m.titre)}</h1>`, 14);
@@ -147,11 +163,11 @@ export function modele(m: Mail) {
     : '';
 
   const note = m.note
-    ? ligne(table(`<tr><td width="58" style="padding:14px 0 14px 16px;vertical-align:middle"><img src="${abs('/email/bouclier.png')}" width="40" height="40" alt="" style="display:block;border:0"></td><td style="padding:14px 18px 14px 12px;font-size:13.5px;line-height:1.5;color:#14532d">${e(m.note)}</td></tr>`, 'background:#e6f4ec;border-radius:18px'), 4)
+    ? ligne(table(`<tr><td width="58" style="padding:14px 0 14px 16px;vertical-align:middle"><img src="${image('/email/bouclier.png')}" width="40" height="40" alt="" style="display:block;border:0"></td><td style="padding:14px 18px 14px 12px;font-size:13.5px;line-height:1.5;color:#14532d">${e(m.note)}</td></tr>`, 'background:#e6f4ec;border-radius:18px'), 4)
     : '';
 
   // les trois promesses de Respray, en icônes, sous la carte
-  const promesse = (icone: string, t: string) => `<td width="33%" align="center" style="vertical-align:top;padding:0 6px"><img src="${abs(`/email/icones/${icone}-info.png`)}" width="40" height="40" alt="" style="display:block;border:0;margin:0 auto 8px"><div style="font-size:12px;line-height:1.35;font-weight:600;color:${ENCRE}">${t}</div></td>`;
+  const promesse = (icone: string, t: string) => `<td width="33%" align="center" style="vertical-align:top;padding:0 6px"><img src="${image(`/email/icones/${icone}-info.png`)}" width="40" height="40" alt="" style="display:block;border:0;margin:0 auto 8px"><div style="font-size:12px;line-height:1.35;font-weight:600;color:${ENCRE}">${t}</div></td>`;
 
   const html = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light"><title>${e(m.titre)}</title>
 <style>@media (max-width:480px){.corps{padding:26px 20px 24px!important}.titre{font-size:25px!important}}</style></head>
@@ -159,7 +175,7 @@ export function modele(m: Mail) {
 <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:${FOND}">${e(preheader)}&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${FOND}"><tr><td align="center" style="padding:26px 12px 36px">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:580px;font-family:${POLICE};color:${ENCRE}">
-    <tr><td align="center" style="padding:0 0 22px"><a href="${SITE}" style="text-decoration:none"><img src="${abs('/email/logo.png')}" width="112" alt="respray" style="display:block;border:0;height:auto;margin:0 auto"></a></td></tr>
+    <tr><td align="center" style="padding:0 0 22px"><a href="${SITE}" style="text-decoration:none"><img src="${image('/email/logo.png')}" width="112" alt="respray" style="display:block;border:0;height:auto;margin:0 auto"></a></td></tr>
     <tr><td style="background:#ffffff;border-radius:28px;box-shadow:0 18px 40px -26px rgba(20,40,40,.35)">
       ${table(`${animation}<tr><td class="corps" style="padding:30px 30px 28px">${table(`${pastille}${titre}
         ${ligne(`<div style="font-size:15.5px;line-height:1.6;color:#3a3a3c">${paragraphes}</div>`, 10)}
