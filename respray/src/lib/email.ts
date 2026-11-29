@@ -3,7 +3,7 @@ import 'server-only';
    SMTP_USER, SMTP_PASS). Sans SMTP_HOST (développement), rien ne part : l'e-mail est seulement noté comme « simulé ».
    Chaque e-mail laisse une ligne dans la table emails.
 
-   Le modèle reprend la DA du site : fond crème, carte blanche, logo, une pastille d'état en couleur, la carte du parfum
+   Le modèle reprend la DA du site : fond crème ; en tête, un bandeau graphite (pastille d'état, titre, photo et prix du parfum),
    avec sa photo, le suivi de la commande, le récapitulatif, le bouclier, un bouton noir. Tableaux et styles en ligne :
    c'est ce que lisent Gmail, Outlook et Apple Mail. Les images sont servies par le site (public/email). */
 import nodemailer, {type Transporter} from 'nodemailer';
@@ -56,6 +56,8 @@ const POLICE = "Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helveti
 // [couleur du texte, fond teinté] : vert = c'est fait, ambre = à faire, rouge = problème, pétrole (l'accent du site) = info
 const TONS: Record<Ton, [string, string]> = {ok: ['#1a7f4b', '#e6f4ec'], action: ['#8a4b0b', '#fbefe2'], alerte: ['#b3261e', '#fbe9e7'], info: ['#1d5c63', '#e8f2f3']};
 const ENCRE = '#1d1d1f';
+// les pastilles sur le bandeau sombre : la même couleur, éclaircie, sur un fond teinté sombre
+const SOMBRE: Record<Ton, [string, string]> = {ok: ['#7fd6a4', '#1f3a2b'], action: ['#f0b878', '#3d2c17'], alerte: ['#f29b93', '#45201d'], info: ['#8fcbd1', '#1d3a3d']};
 const GRIS = '#6e6e73';
 const TRAIT = '#e9e6e0';
 const CREME = '#f4f2ee';
@@ -68,32 +70,28 @@ const table = (html: string, style = '') => `<table role="presentation" width="1
 export function modele(m: Mail) {
   const url = m.lien ? abs(m.lien) : '';
   const ton = m.ton ?? 'info';
-  const [couleur, fond] = TONS[ton];
   const paragraphes = m.texte.split(/\n\n+/).map((p) => `<p style="margin:0 0 14px 0">${e(p).replace(/\n/g, '<br>')}</p>`).join('');
   const preheader = m.texte.replace(/^Bonjour[^\n]*\n+/, '').split(/\n/)[0].slice(0, 140);
 
-  /* l'en-tête de la carte : la photo du parfum en grand (commande, annonce), sinon l'icône du message */
-  const tete = m.carte?.photo
-    ? ligne(table(`<tr>
-        <td width="44%" style="vertical-align:middle;padding:18px 0 18px 18px"><img src="${e(photoMail(m.carte.photo))}" width="196" alt="${e(m.carte.nom)}" style="display:block;width:100%;max-width:196px;height:auto;border-radius:14px;border:0"></td>
-        <td style="vertical-align:middle;padding:18px 20px">
-          <div style="font-size:12px;color:${GRIS};letter-spacing:.3px;text-transform:uppercase;font-weight:600">${e(m.carte.maison)}</div>
-          <div style="font-size:21px;line-height:1.2;font-weight:700;color:${ENCRE};letter-spacing:-.3px;padding:4px 0 6px">${e(m.carte.nom)}</div>
-          <div style="font-size:13.5px;line-height:1.45;color:${GRIS}">${e(m.carte.details)}</div>
-          ${m.carte.prix ? `<div style="font-size:26px;font-weight:700;color:${ENCRE};letter-spacing:-.5px;padding-top:12px">${e(m.carte.prix)}</div>` : ''}
-        </td></tr>`, `background:${CREME};border-radius:20px`), 26)
+  /* le bandeau sombre en tête : pastille, titre en blanc, le parfum (photo, nom, prix) ou l'icône du message */
+  const [pCouleur, pFond] = SOMBRE[ton];
+  const pastilleSombre = m.badge ? `<span style="display:inline-block;padding:6px 12px;border-radius:999px;background:${pFond};color:${pCouleur};font-size:11.5px;font-weight:700;letter-spacing:.7px;text-transform:uppercase">${e(m.badge)}</span>` : '';
+  const titre = `<h1 class="titre" style="margin:14px 0 0;font-size:29px;line-height:1.12;font-weight:700;letter-spacing:-.8px;color:#f5f2ec">${e(m.titre)}</h1>`;
+  const parfum = m.carte
+    ? `<div style="padding-top:20px;font-size:11.5px;color:#a7a29a;letter-spacing:.4px;text-transform:uppercase;font-weight:600">${e(m.carte.maison)}</div>
+       <div style="font-size:18px;line-height:1.25;font-weight:700;color:#f5f2ec;padding:3px 0 4px">${e(m.carte.nom)}</div>
+       <div style="font-size:13px;line-height:1.45;color:#a7a29a">${e(m.carte.details)}</div>
+       ${m.carte.prix ? `<div style="font-size:28px;font-weight:700;color:#ffffff;letter-spacing:-.6px;padding-top:10px">${e(m.carte.prix)}</div>` : ''}`
+    : '';
+  const visuel = m.carte?.photo
+    ? `<img src="${e(photoMail(m.carte.photo))}" width="170" alt="${e(m.carte.nom)}" style="display:block;width:100%;max-width:170px;height:auto;border-radius:16px;border:0">`
     : m.icone
-      ? ligne(`<img src="${abs(`/email/icones/${m.icone}-${ton}.png`)}" width="56" height="56" alt="" style="display:block;border:0">`, 20)
+      ? `<img src="${abs(`/email/icones/${m.icone}-${ton}.png`)}" width="64" height="64" alt="" style="display:block;border:0;margin-left:auto">`
       : '';
-
-  const pastille = m.badge
-    ? ligne(`<span style="display:inline-block;padding:6px 12px;border-radius:999px;background:${fond};color:${couleur};font-size:11.5px;font-weight:700;letter-spacing:.7px;text-transform:uppercase">${e(m.badge)}</span>`, 14)
-    : '';
-
-  /* une carte sans photo (rare) : la ligne du parfum, sous le texte */
-  const carteSansPhoto = m.carte && !m.carte.photo
-    ? ligne(table(`<tr><td style="padding:16px 18px"><div style="font-size:12px;color:${GRIS};text-transform:uppercase;letter-spacing:.3px;font-weight:600">${e(m.carte.maison)}</div><div style="font-size:17px;font-weight:700;color:${ENCRE};padding:3px 0">${e(m.carte.nom)}</div><div style="font-size:13.5px;color:${GRIS}">${e(m.carte.details)}</div></td>${m.carte.prix ? `<td align="right" style="padding:16px 18px;font-size:20px;font-weight:700;color:${ENCRE};white-space:nowrap">${e(m.carte.prix)}</td>` : ''}</tr>`, `background:${CREME};border-radius:16px`))
-    : '';
+  const tete = `<tr><td class="tete" style="background:#1b1a18;border-radius:28px 28px 0 0;padding:30px 30px 30px">${table(`<tr>
+      <td style="vertical-align:${m.carte?.photo ? 'middle' : 'top'}">${pastilleSombre}${titre}${parfum}</td>
+      ${visuel ? `<td width="${m.carte?.photo ? '42%' : '80'}" style="vertical-align:${m.carte?.photo ? 'middle' : 'top'};padding-left:18px">${visuel}</td>` : ''}
+    </tr>`)}</td></tr>`;
 
   /* le suivi : une barre en 5 segments, l'étape en cours nommée au-dessus */
   const suivi = m.suivi
@@ -136,17 +134,16 @@ export function modele(m: Mail) {
     : '';
 
   const html = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light"><title>${e(m.titre)}</title>
-<style>@media (max-width:480px){.carte{padding:26px 20px 22px!important}.titre{font-size:25px!important}}</style></head>
+<style>@media (max-width:480px){.carte{padding:24px 20px 22px!important}.tete{padding:24px 20px 24px!important}.titre{font-size:24px!important}}</style></head>
 <body style="margin:0;padding:0;background:${CREME};-webkit-text-size-adjust:100%">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:${CREME}">${e(preheader)}&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${CREME}"><tr><td align="center" style="padding:26px 12px 36px">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:580px;font-family:${POLICE};color:${ENCRE}">
     <tr><td style="padding:2px 6px 20px"><a href="${SITE}" style="text-decoration:none"><img src="${abs('/email/logo-pastille.png')}" width="140" height="44" alt="respray" style="display:block;border:0"></a></td></tr>
-    <tr><td class="carte" style="background:#ffffff;border-radius:28px;padding:32px 30px 28px;box-shadow:0 1px 2px rgba(0,0,0,.04)">
-      ${table(`${tete}${pastille}
-        ${ligne(`<h1 class="titre" style="margin:0;font-size:28px;line-height:1.15;font-weight:700;letter-spacing:-.7px;color:${ENCRE}">${e(m.titre)}</h1>`, 14)}
-        ${ligne(`<div style="font-size:15.5px;line-height:1.6;color:#3a3a3c">${paragraphes}</div>`, 10)}
-        ${citation}${carteSansPhoto}${suivi}${recap}${points}${bouton}${note}`)}
+    ${tete}
+    <tr><td class="carte" style="background:#ffffff;border-radius:0 0 28px 28px;padding:28px 30px 28px">
+      ${table(`${ligne(`<div style="font-size:15.5px;line-height:1.6;color:#3a3a3c">${paragraphes}</div>`, 10)}
+        ${citation}${suivi}${recap}${points}${bouton}${note}`)}
     </td></tr>
     <tr><td align="center" style="padding:28px 16px 0">
       <img src="${abs('/email/symbole.png')}" width="26" height="26" alt="" style="display:block;border:0;margin:0 auto 10px;opacity:.8">
