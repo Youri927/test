@@ -48,90 +48,112 @@ export type Mail = {
   total?: [string, string];
   note?: string; // le bandeau vert, avec le bouclier
   points?: [string, string][]; // une petite liste « titre, explication » (bienvenue)
+  icone?: string; // public/email/icones/<icone>-<ton>.png, quand il n'y a pas de photo de parfum
+  citation?: {qui: string; texte: string}; // un message reçu, affiché comme une bulle de conversation
 };
 
 const POLICE = "Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
-const TONS: Record<Ton, [string, string]> = {ok: ['#1a7f4b', '#e6f4ec'], action: ['#8a4b0b', '#fbefe2'], alerte: ['#b3261e', '#fbe9e7'], info: ['#1d1d1f', '#efede8']};
+// [couleur du texte, fond teinté] : vert = c'est fait, ambre = à faire, rouge = problème, pétrole (l'accent du site) = info
+const TONS: Record<Ton, [string, string]> = {ok: ['#1a7f4b', '#e6f4ec'], action: ['#8a4b0b', '#fbefe2'], alerte: ['#b3261e', '#fbe9e7'], info: ['#1d5c63', '#e8f2f3']};
+const ENCRE = '#1d1d1f';
+const GRIS = '#6e6e73';
+const TRAIT = '#e9e6e0';
+const CREME = '#f4f2ee';
 
-function bloc(html: string, bas = 24) {
-  return `<tr><td style="padding:0 0 ${bas}px 0">${html}</td></tr>`;
-}
+/* une photo d'annonce dans un e-mail : la version JPEG (les messageries ne lisent pas toutes le WebP) */
+const photoMail = (l: string) => (l.startsWith('/photos/') ? `${abs(l)}?email=1` : abs(l));
+const ligne = (html: string, bas = 24) => `<tr><td style="padding:0 0 ${bas}px 0">${html}</td></tr>`;
+const table = (html: string, style = '') => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:separate;${style}">${html}</table>`;
 
 export function modele(m: Mail) {
   const url = m.lien ? abs(m.lien) : '';
-  const [couleur, fond] = TONS[m.ton ?? 'info'];
+  const ton = m.ton ?? 'info';
+  const [couleur, fond] = TONS[ton];
   const paragraphes = m.texte.split(/\n\n+/).map((p) => `<p style="margin:0 0 14px 0">${e(p).replace(/\n/g, '<br>')}</p>`).join('');
   const preheader = m.texte.replace(/^Bonjour[^\n]*\n+/, '').split(/\n/)[0].slice(0, 140);
 
-  const carte = m.carte
-    ? bloc(`<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f6f5f2;border-radius:16px"><tr>
-        ${m.carte.photo ? `<td width="96" style="padding:14px 0 14px 14px;vertical-align:top"><img src="${e(abs(m.carte.photo))}" width="82" height="102" alt="" style="display:block;width:82px;height:102px;object-fit:cover;border-radius:10px;background:#eceae5"></td>` : ''}
-        <td style="padding:16px 18px;vertical-align:middle">
-          <div style="font-size:12.5px;color:#6e6e73;letter-spacing:.2px">${e(m.carte.maison)}</div>
-          <div style="font-size:17px;font-weight:700;color:#1d1d1f;letter-spacing:-.2px;padding:2px 0 4px">${e(m.carte.nom)}</div>
-          <div style="font-size:13.5px;color:#6e6e73">${e(m.carte.details)}</div>
-        </td>
-        ${m.carte.prix ? `<td align="right" style="padding:16px 18px 16px 0;vertical-align:middle;font-size:18px;font-weight:700;color:#1d1d1f;white-space:nowrap">${e(m.carte.prix)}</td>` : ''}
-      </tr></table>`)
+  /* l'en-tête de la carte : la photo du parfum en grand (commande, annonce), sinon l'icône du message */
+  const tete = m.carte?.photo
+    ? ligne(table(`<tr>
+        <td width="44%" style="vertical-align:middle;padding:18px 0 18px 18px"><img src="${e(photoMail(m.carte.photo))}" width="196" alt="${e(m.carte.nom)}" style="display:block;width:100%;max-width:196px;height:auto;border-radius:14px;border:0"></td>
+        <td style="vertical-align:middle;padding:18px 20px">
+          <div style="font-size:12px;color:${GRIS};letter-spacing:.3px;text-transform:uppercase;font-weight:600">${e(m.carte.maison)}</div>
+          <div style="font-size:21px;line-height:1.2;font-weight:700;color:${ENCRE};letter-spacing:-.3px;padding:4px 0 6px">${e(m.carte.nom)}</div>
+          <div style="font-size:13.5px;line-height:1.45;color:${GRIS}">${e(m.carte.details)}</div>
+          ${m.carte.prix ? `<div style="font-size:26px;font-weight:700;color:${ENCRE};letter-spacing:-.5px;padding-top:12px">${e(m.carte.prix)}</div>` : ''}
+        </td></tr>`, `background:${CREME};border-radius:20px`), 26)
+    : m.icone
+      ? ligne(`<img src="${abs(`/email/icones/${m.icone}-${ton}.png`)}" width="56" height="56" alt="" style="display:block;border:0">`, 20)
+      : '';
+
+  const pastille = m.badge
+    ? ligne(`<span style="display:inline-block;padding:6px 12px;border-radius:999px;background:${fond};color:${couleur};font-size:11.5px;font-weight:700;letter-spacing:.7px;text-transform:uppercase">${e(m.badge)}</span>`, 14)
     : '';
 
+  /* une carte sans photo (rare) : la ligne du parfum, sous le texte */
+  const carteSansPhoto = m.carte && !m.carte.photo
+    ? ligne(table(`<tr><td style="padding:16px 18px"><div style="font-size:12px;color:${GRIS};text-transform:uppercase;letter-spacing:.3px;font-weight:600">${e(m.carte.maison)}</div><div style="font-size:17px;font-weight:700;color:${ENCRE};padding:3px 0">${e(m.carte.nom)}</div><div style="font-size:13.5px;color:${GRIS}">${e(m.carte.details)}</div></td>${m.carte.prix ? `<td align="right" style="padding:16px 18px;font-size:20px;font-weight:700;color:${ENCRE};white-space:nowrap">${e(m.carte.prix)}</td>` : ''}</tr>`, `background:${CREME};border-radius:16px`))
+    : '';
+
+  /* le suivi : une barre en 5 segments, l'étape en cours nommée au-dessus */
   const suivi = m.suivi
-    ? bloc(`<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>${m.suivi.etapes
-        .map((t, i) => {
-          const fait = i < m.suivi!.fait;
-          const encours = i === m.suivi!.fait;
-          const rond = fait
-            ? `<div style="width:26px;height:26px;line-height:26px;border-radius:13px;background:#1a7f4b;color:#ffffff;font-size:14px;font-weight:700;text-align:center;margin:0 auto">&#10003;</div>`
-            : `<div style="width:22px;height:22px;line-height:22px;border-radius:13px;border:2px solid ${encours ? '#1d5c63' : '#dcd9d3'};color:${encours ? '#1d5c63' : '#a19d96'};font-size:12px;font-weight:700;text-align:center;margin:0 auto">${i + 1}</div>`;
-          return `<td width="${Math.floor(100 / m.suivi!.etapes.length)}%" align="center" style="vertical-align:top;padding:0 2px">${rond}<div style="font-size:11.5px;line-height:1.3;color:${fait || encours ? '#1d1d1f' : '#a19d96'};font-weight:${encours ? 700 : 500};padding-top:6px">${e(t)}</div></td>`;
-        })
-        .join('')}</tr></table>`)
+    ? (() => {
+        const n = m.suivi.etapes.length;
+        const fait = Math.min(m.suivi.fait, n);
+        // ce qui se passe maintenant, en clair (les étapes de la barre disent ce qui est fait)
+        const enCours = n === 5 ? ['Paiement', 'Dépôt du colis en point relais', 'Livraison au point relais', 'Vérification par l\'acheteur', 'Versement au vendeur'][fait] : m.suivi.etapes[fait];
+        const titre = fait >= n ? 'Commande terminée' : `En cours : ${enCours}`;
+        const segments = m.suivi.etapes.map((_, i) => `<td width="${Math.floor(100 / n)}%" style="padding:0 2px"><div style="height:6px;line-height:6px;font-size:0;border-radius:3px;background:${i < fait ? '#1d5c63' : i === fait ? '#8fcbd1' : TRAIT}">&nbsp;</div></td>`).join('');
+        const noms = m.suivi.etapes.map((t, i) => `<td width="${Math.floor(100 / n)}%" align="center" style="padding:8px 1px 0;font-size:11px;line-height:1.25;color:${i <= fait ? ENCRE : '#a19d96'};font-weight:${i === fait ? 700 : 500}">${e(t)}</td>`).join('');
+        return ligne(table(`<tr><td style="padding:16px 16px 14px"><div style="font-size:13px;font-weight:700;color:${ENCRE};padding:0 2px 10px">${e(titre)}</div>${table(`<tr>${segments}</tr><tr>${noms}</tr>`)}</td></tr>`, `border:1px solid ${TRAIT};border-radius:16px`));
+      })()
     : '';
 
-  const lignes = m.lignes?.length || m.total
-    ? bloc(`<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:14.5px">${(m.lignes ?? [])
-        .map(([k, v]) => `<tr><td style="padding:6px 0;color:#6e6e73">${e(k)}</td><td align="right" style="padding:6px 0;color:#1d1d1f">${e(v)}</td></tr>`)
-        .join('')}${m.total ? `<tr><td style="padding:12px 0 0;border-top:1px solid #e6e3dd;font-weight:700;color:#1d1d1f">${e(m.total[0])}</td><td align="right" style="padding:12px 0 0;border-top:1px solid #e6e3dd;font-weight:700;color:#1d1d1f;font-size:16px">${e(m.total[1])}</td></tr>` : ''}</table>`)
+  /* le récapitulatif : une carte crème, le total en gras */
+  const recap = m.lignes?.length || m.total
+    ? ligne(table(`<tr><td style="padding:18px 20px">${table(`${(m.lignes ?? [])
+        .map(([k, v]) => `<tr><td style="padding:5px 0;font-size:14px;color:${GRIS}">${e(k)}</td><td align="right" style="padding:5px 0 5px 12px;font-size:14px;color:${ENCRE}">${e(v)}</td></tr>`)
+        .join('')}${m.total ? `<tr><td style="padding:12px 0 0;border-top:1px solid ${TRAIT};font-size:15px;font-weight:700;color:${ENCRE}">${e(m.total[0])}</td><td align="right" style="padding:12px 0 0 12px;border-top:1px solid ${TRAIT};font-size:20px;font-weight:700;color:${ENCRE};letter-spacing:-.3px">${e(m.total[1])}</td></tr>` : ''}`)}</td></tr>`, `background:${CREME};border-radius:16px`))
+    : '';
+
+  const citation = m.citation
+    ? ligne(table(`<tr><td style="padding:0 0 6px 4px;font-size:12.5px;font-weight:600;color:${GRIS}">${e(m.citation.qui)}</td></tr><tr><td style="background:${CREME};border-radius:4px 18px 18px 18px;padding:14px 18px;font-size:15.5px;line-height:1.55;color:${ENCRE}">${e(m.citation.texte).replace(/\n/g, '<br>')}</td></tr>`))
     : '';
 
   const points = m.points?.length
-    ? bloc(`<table role="presentation" width="100%" cellpadding="0" cellspacing="0">${m.points
-        .map(([t, d], i) => `<tr><td width="34" style="vertical-align:top;padding:0 0 14px"><div style="width:26px;height:26px;line-height:26px;border-radius:13px;background:#e6f4ec;color:#1a7f4b;font-size:13px;font-weight:700;text-align:center">${i + 1}</div></td><td style="vertical-align:top;padding:2px 0 14px;font-size:14.5px;line-height:1.5;color:#3a3a3c"><strong style="color:#1d1d1f">${e(t)}</strong><br>${e(d)}</td></tr>`)
-        .join('')}</table>`, 8)
+    ? ligne(table(m.points
+        .map(([t, d], i) => `<tr><td width="44" style="vertical-align:top;padding:0 0 16px"><div style="width:32px;height:32px;line-height:32px;border-radius:16px;background:#e8f2f3;color:#1d5c63;font-size:14px;font-weight:700;text-align:center">${i + 1}</div></td><td style="vertical-align:top;padding:5px 0 16px;font-size:14.5px;line-height:1.5;color:#3a3a3c"><strong style="color:${ENCRE};font-size:15px">${e(t)}</strong><br>${e(d)}</td></tr>`)
+        .join('')), 8)
     : '';
 
+  /* le bouton : pleine largeur, facile au doigt */
   const bouton = url
-    ? bloc(`<table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="border-radius:999px;background:#1d1d1f"><a href="${e(url)}" style="display:inline-block;padding:14px 28px;font-family:${POLICE};font-size:15px;font-weight:600;color:#ffffff;text-decoration:none;border-radius:999px">${e(m.bouton || 'Voir sur Respray')}</a></td></tr></table>`, m.note ? 24 : 4)
+    ? ligne(table(`<tr><td align="center" style="border-radius:14px;background:${ENCRE}"><a href="${e(url)}" style="display:block;padding:16px 20px;font-family:${POLICE};font-size:16px;font-weight:600;color:#ffffff;text-decoration:none;border-radius:14px">${e(m.bouton || 'Voir sur Respray')}&nbsp;&nbsp;&rarr;</a></td></tr>`), m.note ? 22 : 4)
     : '';
 
   const note = m.note
-    ? bloc(`<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#e6f4ec;border-radius:14px"><tr><td width="56" style="padding:14px 0 14px 14px;vertical-align:middle"><img src="${abs('/email/bouclier.png')}" width="40" height="40" alt="" style="display:block"></td><td style="padding:14px 16px 14px 12px;font-size:13.5px;line-height:1.5;color:#14532d">${e(m.note)}</td></tr></table>`, 4)
+    ? ligne(table(`<tr><td width="58" style="padding:14px 0 14px 16px;vertical-align:middle"><img src="${abs('/email/bouclier.png')}" width="40" height="40" alt="" style="display:block;border:0"></td><td style="padding:14px 18px 14px 12px;font-size:13.5px;line-height:1.5;color:#14532d">${e(m.note)}</td></tr>`, 'background:#e6f4ec;border-radius:16px'), 4)
     : '';
 
-  const html = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light"><title>${e(m.titre)}</title></head>
-<body style="margin:0;padding:0;background:#f4f2ee;-webkit-text-size-adjust:100%">
-<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:#f4f2ee">${e(preheader)}&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f2ee"><tr><td align="center" style="padding:28px 14px 36px">
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;font-family:${POLICE};color:#1d1d1f">
-    <tr><td style="padding:4px 8px 22px"><a href="${SITE}" style="text-decoration:none"><img src="${abs('/email/logo-pastille.png')}" width="152" height="48" alt="respray" style="display:block;border:0"></a></td></tr>
-    <tr><td style="background:#ffffff;border-radius:24px;padding:34px 30px 30px">
-      <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
-        ${m.badge ? bloc(`<span style="display:inline-block;padding:5px 11px;border-radius:999px;background:${fond};color:${couleur};font-size:12px;font-weight:700;letter-spacing:.6px;text-transform:uppercase">${e(m.badge)}</span>`, 16) : ''}
-        ${bloc(`<h1 style="margin:0;font-size:26px;line-height:1.18;font-weight:700;letter-spacing:-.6px;color:#1d1d1f">${e(m.titre)}</h1>`, 16)}
-        ${bloc(`<div style="font-size:15.5px;line-height:1.6;color:#3a3a3c">${paragraphes}</div>`, 10)}
-        ${carte}${suivi}${lignes}${points}${bouton}${note}
-      </table>
+  const html = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light"><title>${e(m.titre)}</title>
+<style>@media (max-width:480px){.carte{padding:26px 20px 22px!important}.titre{font-size:25px!important}}</style></head>
+<body style="margin:0;padding:0;background:${CREME};-webkit-text-size-adjust:100%">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:${CREME}">${e(preheader)}&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${CREME}"><tr><td align="center" style="padding:26px 12px 36px">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:580px;font-family:${POLICE};color:${ENCRE}">
+    <tr><td style="padding:2px 6px 20px"><a href="${SITE}" style="text-decoration:none"><img src="${abs('/email/logo-pastille.png')}" width="140" height="44" alt="respray" style="display:block;border:0"></a></td></tr>
+    <tr><td class="carte" style="background:#ffffff;border-radius:28px;padding:32px 30px 28px;box-shadow:0 1px 2px rgba(0,0,0,.04)">
+      ${table(`${tete}${pastille}
+        ${ligne(`<h1 class="titre" style="margin:0;font-size:28px;line-height:1.15;font-weight:700;letter-spacing:-.7px;color:${ENCRE}">${e(m.titre)}</h1>`, 14)}
+        ${ligne(`<div style="font-size:15.5px;line-height:1.6;color:#3a3a3c">${paragraphes}</div>`, 10)}
+        ${citation}${carteSansPhoto}${suivi}${recap}${points}${bouton}${note}`)}
     </td></tr>
-    <tr><td style="padding:26px 10px 0">
-      <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
-        <td width="30" style="vertical-align:top"><img src="${abs('/email/symbole.png')}" width="22" height="22" alt="" style="display:block;opacity:.85"></td>
-        <td style="font-size:12.5px;line-height:1.6;color:#6e6e73">
-          <strong style="color:#1d1d1f">Le parfum de seconde main, sans le doute.</strong><br>
-          Vérifié avant d'être en ligne · Paiement bloqué · 7 jours pour vérifier<br>
-          <a href="${SITE}/commandes" style="color:#6e6e73">Mes commandes</a> &nbsp;·&nbsp; <a href="${SITE}/activite" style="color:#6e6e73">Activité</a> &nbsp;·&nbsp; <a href="${SITE}/comment-ca-marche" style="color:#6e6e73">Comment ça marche</a> &nbsp;·&nbsp; <a href="${SITE}/cgu" style="color:#6e6e73">Conditions</a><br>
-          <span style="color:#9a968f">${e(m.pied)}<br>${e(SOCIETE.nom)} · ${e(SOCIETE.siege)}</span>
-        </td>
-      </tr></table>
+    <tr><td align="center" style="padding:28px 16px 0">
+      <img src="${abs('/email/symbole.png')}" width="26" height="26" alt="" style="display:block;border:0;margin:0 auto 10px;opacity:.8">
+      <div style="font-size:13px;font-weight:600;color:${ENCRE}">Le parfum de seconde main, sans le doute.</div>
+      <div style="font-size:12px;line-height:1.7;color:${GRIS};padding-top:4px">Vérifié avant d'être en ligne · Paiement bloqué · 7 jours pour vérifier</div>
+      <div style="font-size:12px;line-height:1.7;padding-top:10px"><a href="${SITE}/commandes" style="color:${GRIS};text-decoration:underline">Mes commandes</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="${SITE}/activite" style="color:${GRIS};text-decoration:underline">Activité</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="${SITE}/comment-ca-marche" style="color:${GRIS};text-decoration:underline">Comment ça marche</a></div>
+      <div style="font-size:11.5px;line-height:1.6;color:#9a968f;padding-top:12px">${e(m.pied)}<br>${e(SOCIETE.nom)} · ${e(SOCIETE.siege)}</div>
     </td></tr>
   </table>
 </td></tr></table>
@@ -142,6 +164,7 @@ export function modele(m: Mail) {
     '',
     m.texte,
     m.carte ? `\n${m.carte.maison} · ${m.carte.nom} · ${m.carte.details}${m.carte.prix ? ` · ${m.carte.prix}` : ''}` : '',
+    m.suivi ? `Suivi : ${m.suivi.etapes.map((t, i) => (i < m.suivi!.fait ? `✓ ${t}` : t)).join(' → ')}` : '',
     ...(m.lignes ?? []).map(([k, v]) => `${k} : ${v}`),
     m.total ? `${m.total[0]} : ${m.total[1]}` : '',
     ...(m.points ?? []).map(([t, d]) => `- ${t} : ${d}`),
@@ -176,43 +199,49 @@ export async function envoyer({a, sujet, type, membreId, contenu}: {a: string; s
 const ESSENTIELS = new Set(['achat', 'vente', 'litige', 'annonce']); // toujours envoyés
 const TYPES = new Set(['achat', 'vente', 'litige', 'annonce', 'envie', 'offre', 'message']);
 
-const REGLES: [RegExp, string, string, Ton][] = [
-  // [motif du texte, titre, pastille, ton]
-  [/^Comment s'est passée votre commande/, 'Votre avis compte', 'Avis', 'info'],
-  [/^Nouvel avis/, 'Vous avez un nouvel avis', 'Avis', 'ok'],
-  [/^Paiement reçu/, 'Paiement reçu, merci', 'Commande payée', 'ok'],
-  [/^Vendu/, 'Vendu ! Il ne reste qu\'à l\'envoyer', 'Vendu', 'ok'],
-  [/^Pour recevoir vos/, 'Ajoutez votre IBAN pour être payé', 'À faire', 'action'],
-  [/^Votre colis est parti/, 'Votre parfum est en route', 'Expédié', 'info'],
-  [/^Votre colis est arrivé/, 'Votre colis vous attend', 'À vérifier', 'action'],
-  [/^Le colis de la commande \d+ est arrivé/, 'Le colis est arrivé chez l\'acheteur', 'Livré', 'info'],
-  [/versés pour la commande/, 'Vous avez été payé', 'Versement envoyé', 'ok'],
-  [/annulée/, 'Commande annulée', 'Annulée', 'alerte'],
-  [/^Litige de la commande \d+ : vous êtes remboursé/, 'Vous êtes remboursé', 'Remboursé', 'ok'],
-  [/^Litige de la commande \d+ : l'acheteur est remboursé/, 'Litige : l\'acheteur est remboursé', 'Litige tranché', 'alerte'],
-  [/^L'acheteur signale un problème/, 'L\'acheteur signale un problème', 'Litige ouvert', 'alerte'],
-  [/conteste le paiement/, 'Contestation bancaire', 'Litige', 'alerte'],
-  [/^(Litige|Contestation bancaire) sur la commande/, 'Un litige à trancher', 'Équipe', 'alerte'],
-  [/^Votre paiement n'est pas passé/, 'Votre paiement n\'est pas passé', 'Paiement refusé', 'alerte'],
-  [/^Le virement vers votre banque a échoué/, 'Le virement a échoué', 'À corriger', 'alerte'],
-  [/^Vos versements sont prêts/, 'Vos versements sont prêts', 'Compte vérifié', 'ok'],
-  [/^Stripe a besoin d'informations/, 'Stripe a besoin d\'une information', 'À faire', 'action'],
-  [/est vérifié et en ligne/, 'Votre annonce est en ligne', 'Vérifiée', 'ok'],
-  [/^Votre .* est en ligne\. Pour le mettre en avant/, 'Votre annonce est en ligne', 'Vérifiée', 'ok'],
-  [/n'a pas été publié/, 'Votre annonce n\'a pas été publiée', 'Refusée', 'alerte'],
-  [/^Une photo est à refaire/, 'Une photo est à refaire', 'À faire', 'action'],
-  [/^Mise en avant active/, 'Votre annonce est mise en avant', 'Mise en avant', 'ok'],
-  [/^Il est arrivé/, 'Il est arrivé', 'Votre envie', 'ok'],
-  [/vous propose .* pour votre/, 'Vous avez reçu une offre', 'Offre', 'action'],
-  [/^Offre acceptée/, 'Votre offre est acceptée', 'Offre acceptée', 'ok'],
-  [/^Contre-offre du vendeur/, 'Le vendeur vous fait une contre-offre', 'Contre-offre', 'action'],
-  [/a décliné votre offre/, 'Votre offre n\'a pas été retenue', 'Offre', 'info'],
-  [/accepte votre contre-offre/, 'Contre-offre acceptée', 'Offre acceptée', 'ok'],
-  [/n'a pas retenu votre contre-offre/, 'Contre-offre non retenue', 'Offre', 'info'],
-  [/que vous avez en favori est à/, 'Un prix rien que pour vous', 'Prix proposé', 'ok'],
-  [/^Message de/, 'Vous avez un nouveau message', 'Message', 'info'],
+const REGLES: [RegExp, string, string, Ton, string][] = [
+  // [motif du texte, titre, pastille, ton, icône]
+  [/^Comment s'est passée votre commande/, 'Votre avis compte', 'Avis', 'info', 'etoile'],
+  [/^Nouvel avis/, 'Vous avez un nouvel avis', 'Avis', 'ok', 'etoile'],
+  [/^Paiement reçu/, 'Paiement reçu, merci', 'Commande payée', 'ok', 'cadenas'],
+  [/^Vendu/, 'Vendu ! Il ne reste qu\'à l\'envoyer', 'Vendu', 'ok', 'colis'],
+  [/^Pour recevoir vos/, 'Ajoutez votre IBAN pour être payé', 'À faire', 'action', 'banque'],
+  [/^Votre colis est parti/, 'Votre parfum est en route', 'Expédié', 'info', 'camion'],
+  [/^Votre colis est arrivé/, 'Votre colis vous attend', 'À vérifier', 'action', 'relais'],
+  [/^Le colis de la commande \d+ est arrivé/, 'Le colis est arrivé chez l\'acheteur', 'Livré', 'info', 'relais'],
+  [/versés pour la commande/, 'Vous avez été payé', 'Versement envoyé', 'ok', 'euro'],
+  [/annulée/, 'Commande annulée', 'Annulée', 'alerte', 'croix'],
+  [/^Litige de la commande \d+ : vous êtes remboursé/, 'Vous êtes remboursé', 'Remboursé', 'ok', 'retour'],
+  [/^Litige de la commande \d+ : l'acheteur est remboursé/, 'Litige : l\'acheteur est remboursé', 'Litige tranché', 'alerte', 'alerte'],
+  [/^L'acheteur signale un problème/, 'L\'acheteur signale un problème', 'Litige ouvert', 'alerte', 'alerte'],
+  [/conteste le paiement/, 'Contestation bancaire', 'Litige', 'alerte', 'alerte'],
+  [/^(Litige|Contestation bancaire) sur la commande/, 'Un litige à trancher', 'Équipe', 'alerte', 'alerte'],
+  [/^Votre paiement n'est pas passé/, 'Votre paiement n\'est pas passé', 'Paiement refusé', 'alerte', 'croix'],
+  [/^Le virement vers votre banque a échoué/, 'Le virement a échoué', 'À corriger', 'alerte', 'banque'],
+  [/^Vos versements sont prêts/, 'Vos versements sont prêts', 'Compte vérifié', 'ok', 'banque'],
+  [/^Stripe a besoin d'informations/, 'Stripe a besoin d\'une information', 'À faire', 'action', 'banque'],
+  [/est vérifié et en ligne/, 'Votre annonce est en ligne', 'Vérifiée', 'ok', 'bouclier'],
+  [/^Votre .* est en ligne\. Pour le mettre en avant/, 'Votre annonce est en ligne', 'Vérifiée', 'ok', 'bouclier'],
+  [/n'a pas été publié/, 'Votre annonce n\'a pas été publiée', 'Refusée', 'alerte', 'croix'],
+  [/^Une photo est à refaire/, 'Une photo est à refaire', 'À faire', 'action', 'photo'],
+  [/^Mise en avant active/, 'Votre annonce est mise en avant', 'Mise en avant', 'ok', 'etoile'],
+  [/^Il est arrivé/, 'Il est arrivé', 'Votre envie', 'ok', 'coeur'],
+  [/vous propose .* pour votre/, 'Vous avez reçu une offre', 'Offre', 'action', 'etiquette'],
+  [/^Offre acceptée/, 'Votre offre est acceptée', 'Offre acceptée', 'ok', 'etiquette'],
+  [/^Contre-offre du vendeur/, 'Le vendeur vous fait une contre-offre', 'Contre-offre', 'action', 'etiquette'],
+  [/a décliné votre offre/, 'Votre offre n\'a pas été retenue', 'Offre', 'info', 'etiquette'],
+  [/accepte votre contre-offre/, 'Contre-offre acceptée', 'Offre acceptée', 'ok', 'etiquette'],
+  [/n'a pas retenu votre contre-offre/, 'Contre-offre non retenue', 'Offre', 'info', 'etiquette'],
+  [/que vous avez en favori est à/, 'Un prix rien que pour vous', 'Prix proposé', 'ok', 'coeur'],
+  [/^Message de/, 'Vous avez un nouveau message', 'Message', 'info', 'bulle'],
 ];
-const BOUTONS: Record<string, string> = {message: 'Lire et répondre', offre: 'Voir l\'offre', envie: 'Voir l\'annonce'};
+const BOUTONS: Record<string, string> = {message: 'Lire et répondre', offre: 'Voir l\'offre', envie: 'Voir l\'annonce', annonce: 'Voir mon annonce'};
+
+/* « Message de @lina à propos de X : « … » » : l'intro reste dans le texte, le message devient une bulle */
+function separerMessage(texte: string): {texte: string; citation?: {qui: string; texte: string}} {
+  const r = texte.match(/^Message de (@\S+) (à propos de .+?) : « ([\s\S]+) »$/);
+  return r ? {texte: `${r[1]} vous a écrit, ${r[2]}.`, citation: {qui: r[1], texte: r[3]}} : {texte};
+}
 const SUIVI_RELAIS = ['Payée', 'Déposée', 'Arrivée', 'Vérifiée', 'Versée'];
 
 async function contexte(lien: string, membreId: number): Promise<Partial<Mail>> {
@@ -266,7 +295,9 @@ export async function emailActivite(membreId: number, type: string, texte: strin
       titre,
       badge: r?.[2],
       ton: r?.[3] ?? 'info',
-      texte: `Bonjour ${m.prenom || m.pseudo},\n\n${texte}`,
+      icone: r?.[4] ?? 'spray',
+      texte: `Bonjour ${m.prenom || m.pseudo},\n\n${separerMessage(texte).texte}`,
+      citation: separerMessage(texte).citation,
       bouton: BOUTONS[type] ?? (lien.startsWith('/commandes') ? 'Voir ma commande' : 'Voir sur Respray'),
       lien: lien || '/activite',
       pied: ESSENTIELS.has(type) ? 'Vous recevez cet e-mail parce qu\'il concerne une de vos commandes ou annonces sur Respray.' : 'Vous recevez cet e-mail parce que vous l\'avez demandé sur Respray. Pour ne plus en recevoir : Mon compte, Mes e-mails.',
@@ -301,12 +332,12 @@ export function apercus(): {nom: string; sujet: string; contenu: {html: string; 
     return {
       nom,
       sujet: type === 'envie' ? texte.split(/(?<=[.!?])\s/)[0].replace(/\.$/, '') : r?.[1] ?? '',
-      contenu: modele({titre: r?.[1] ?? 'Du nouveau sur Respray', badge: r?.[2], ton: r?.[3], texte: `Bonjour Lina,\n\n${texte}`, bouton: BOUTONS[type] ?? 'Voir ma commande', lien: '/activite', pied: ESSENTIELS.has(type) ? 'Vous recevez cet e-mail parce qu\'il concerne une de vos commandes ou annonces sur Respray.' : 'Vous recevez cet e-mail parce que vous l\'avez demandé sur Respray. Pour ne plus en recevoir : Mon compte, Mes e-mails.', ...ctx}),
+      contenu: modele({titre: r?.[1] ?? 'Du nouveau sur Respray', badge: r?.[2], ton: r?.[3], icone: r?.[4] ?? 'spray', texte: `Bonjour Lina,\n\n${separerMessage(texte).texte}`, citation: separerMessage(texte).citation, bouton: BOUTONS[type] ?? 'Voir ma commande', lien: '/activite', pied: ESSENTIELS.has(type) ? 'Vous recevez cet e-mail parce qu\'il concerne une de vos commandes ou annonces sur Respray.' : 'Vous recevez cet e-mail parce que vous l\'avez demandé sur Respray. Pour ne plus en recevoir : Mon compte, Mes e-mails.', ...ctx}),
     };
   });
   liste.unshift(
-    {nom: 'Bienvenue', sujet: 'Bienvenue sur Respray', contenu: modele({titre: 'Bienvenue, Lina', badge: 'Compte créé', ton: 'ok', texte: 'Votre compte Respray est prêt. Votre pseudo : @lina.', points: [['Vendre en six photos', 'L\'équipe vérifie l\'annonce, et vous touchez votre prix moins 5 % de commission.'], ['Acheter, sans le doute', 'Chaque annonce est vérifiée avant d\'être en ligne, et votre paiement reste bloqué.'], ['7 jours pour vérifier', 'Flacon en main : s\'il n\'est pas conforme à l\'annonce, vous êtes remboursé.']], bouton: 'Estimer mon placard', lien: '/placard', note: 'Respray vérifie chaque annonce avant de la publier : c\'est ce qui fait la différence.', pied: 'Vous recevez cet e-mail parce que vous venez de créer un compte sur Respray.'})},
-    {nom: 'Mot de passe oublié', sujet: 'Choisir un nouveau mot de passe', contenu: modele({titre: 'Un nouveau mot de passe', badge: 'Sécurité', ton: 'info', texte: 'Bonjour Lina,\n\nVous avez demandé à changer le mot de passe de votre compte Respray. Ce lien est valable une heure, une seule fois.', bouton: 'Choisir un nouveau mot de passe', lien: '/nouveau-mot-de-passe', pied: 'Vous n\'avez rien demandé ? Ignorez cet e-mail : votre mot de passe ne change pas.'})},
+    {nom: 'Bienvenue', sujet: 'Bienvenue sur Respray', contenu: modele({titre: 'Bienvenue, Lina', badge: 'Compte créé', ton: 'ok', icone: 'spray', texte: 'Votre compte Respray est prêt. Votre pseudo : @lina.', points: [['Vendre en six photos', 'L\'équipe vérifie l\'annonce, et vous touchez votre prix moins 5 % de commission.'], ['Acheter, sans le doute', 'Chaque annonce est vérifiée avant d\'être en ligne, et votre paiement reste bloqué.'], ['7 jours pour vérifier', 'Flacon en main : s\'il n\'est pas conforme à l\'annonce, vous êtes remboursé.']], bouton: 'Estimer mon placard', lien: '/placard', note: 'Respray vérifie chaque annonce avant de la publier : c\'est ce qui fait la différence.', pied: 'Vous recevez cet e-mail parce que vous venez de créer un compte sur Respray.'})},
+    {nom: 'Mot de passe oublié', sujet: 'Choisir un nouveau mot de passe', contenu: modele({titre: 'Un nouveau mot de passe', badge: 'Sécurité', ton: 'info', icone: 'cle', texte: 'Bonjour Lina,\n\nVous avez demandé à changer le mot de passe de votre compte Respray. Ce lien est valable une heure, une seule fois.', bouton: 'Choisir un nouveau mot de passe', lien: '/nouveau-mot-de-passe', pied: 'Vous n\'avez rien demandé ? Ignorez cet e-mail : votre mot de passe ne change pas.'})},
   );
   return liste;
 }

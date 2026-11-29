@@ -57,6 +57,7 @@ function bienvenue(m: typeof schema.membres.$inferSelect, parrain: boolean) {
       titre: `Bienvenue, ${m.prenom}`,
       badge: 'Compte créé',
       ton: 'ok',
+      icone: 'spray',
       texte: `Votre compte Respray est prêt. Votre pseudo : @${m.pseudo}.${parrain ? '\n\nVous êtes venu par un parrainage : la protection acheteur vous est offerte sur votre premier achat.' : ''}`,
       points: [
         ['Vendre en six photos', 'L\'équipe vérifie l\'annonce, et vous touchez votre prix moins 5 % de commission.'],
@@ -124,6 +125,7 @@ export async function demanderReinitialisation(_: Etat, f: FormData): Promise<Et
         titre: 'Un nouveau mot de passe',
         badge: 'Sécurité',
         ton: 'info',
+        icone: 'cle',
         texte: `Bonjour ${m.prenom || m.pseudo},\n\nVous avez demandé à changer le mot de passe de votre compte Respray. Ce lien est valable une heure, une seule fois.`,
         bouton: 'Choisir un nouveau mot de passe',
         lien: `/nouveau-mot-de-passe?jeton=${jeton}`,
