@@ -1,7 +1,9 @@
 import type {Metadata, Viewport} from 'next';
 import Link from 'next/link';
+import {cookies} from 'next/headers';
 import './globals.css';
 import './site.css';
+import './atelier.css';
 import {Logo, Symbole} from '@/components/Logo';
 import {moi} from '@/lib/auth';
 import {deconnexion} from './actions/compte';
@@ -29,8 +31,11 @@ export const viewport: Viewport = {width: 'device-width', initialScale: 1, viewp
 export default async function Racine({children}: {children: React.ReactNode}) {
   const m = await moi();
   const n = m ? await nonLues(m.id) : 0;
+  // la refonte « Atelier » : par cookie (aperçu, /apercu-design), ou pour tous avec DESIGN_PAR_DEFAUT=2
+  const choix = (await cookies()).get('respray-design')?.value;
+  const design = choix === '2' || choix === '1' ? choix : process.env.DESIGN_PAR_DEFAUT === '2' ? '2' : '1';
   return (
-    <html lang="fr" suppressHydrationWarning>
+    <html lang="fr" data-design={design} suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{__html: SCRIPT_THEME}} /></head>
       <body>
         <Apparitions />

@@ -1,0 +1,181 @@
+/* ——— Respray « Atelier » : la refonte visuelle (aucune fonction ne change) ———
+   Active seulement sur <html data-design="2"> (aperçu : /apercu-design ; pour tous : DESIGN_PAR_DEFAUT=2).
+   Le papier pour lire, la scène graphite et sa lumière de studio pour les grands moments (accueil, « point par point »,
+   pied de page), des titres serrés en Inter Tight, un mot en italique (Instrument Serif), une touche de laiton.
+   Mise en page : les mêmes blocs ; ici, seulement leurs matières, leurs proportions et leurs mouvements. */
+
+@font-face { font-family: "Inter Tight"; src: url(/fonts/inter-tight.woff2) format("woff2"); font-weight: 500 800; font-display: swap; }
+@font-face { font-family: "Instrument Serif"; src: url(/fonts/instrument-serif.woff2) format("woff2"); font-style: normal; font-display: swap; }
+@font-face { font-family: "Instrument Serif"; src: url(/fonts/instrument-serif-italique.woff2) format("woff2"); font-style: italic; font-display: swap; }
+
+:root[data-design="2"] {
+  --fond: #f4f1ec;          /* le papier */
+  --fond-2: #ebe7e0;
+  --carte: #fbfaf7;         /* ce qui se pose sur le papier */
+  --texte: #141311;
+  --texte-2: #6b665f;
+  --trait: #ddd7cd;
+  --noir: #141311;
+  --sur-noir: #f6f3ee;
+  --laiton: #b8914a;
+  --laiton-clair: #e7cf9b;
+  --scene: #161513;         /* la scène graphite */
+  --scene-2: #23211d;
+  --sur-scene: #f3efe8;
+  --sur-scene-2: #a8a197;
+  --titre: "Inter Tight", "Inter", -apple-system, system-ui, sans-serif;
+  --serif: "Instrument Serif", "Iowan Old Style", Georgia, serif;
+  --rayon: 18px;
+  --ombre: 0 1px 1px rgba(20, 19, 17, .04), 0 12px 32px -18px rgba(20, 19, 17, .28);
+  --ombre-forte: 0 1px 2px rgba(20, 19, 17, .06), 0 30px 60px -30px rgba(20, 19, 17, .45);
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-design="2"]:not([data-theme="clair"]) {
+    --fond: #141311; --fond-2: #1d1c19; --carte: #1f1e1b; --texte: #f3efe8; --texte-2: #a8a197; --trait: #34312c;
+    --noir: #f3efe8; --sur-noir: #141311; --laiton: #d8b673;
+    --ombre: 0 1px 1px rgba(0, 0, 0, .3), 0 12px 32px -18px rgba(0, 0, 0, .7); --ombre-forte: 0 30px 60px -30px rgba(0, 0, 0, .8);
+  }
+}
+:root[data-design="2"][data-theme="sombre"] {
+  --fond: #141311; --fond-2: #1d1c19; --carte: #1f1e1b; --texte: #f3efe8; --texte-2: #a8a197; --trait: #34312c;
+  --noir: #f3efe8; --sur-noir: #141311; --laiton: #d8b673;
+  --ombre: 0 1px 1px rgba(0, 0, 0, .3), 0 12px 32px -18px rgba(0, 0, 0, .7); --ombre-forte: 0 30px 60px -30px rgba(0, 0, 0, .8);
+}
+
+/* ——— le papier : un grain très léger, comme un beau papier ——— */
+[data-design="2"] body { background: var(--fond); }
+[data-design="2"] body::after {
+  content: ""; position: fixed; inset: 0; z-index: 60; pointer-events: none; opacity: .045; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+[data-design="2"] ::selection { background: var(--laiton-clair); color: #141311; }
+
+/* ——— la typographie ——— */
+[data-design="2"] :is(h1, h2, .grand-titre, .titre-page, .h2, .section-tete h2, .bo-titre) { font-family: var(--titre); }
+[data-design="2"] .serif { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spacing: -.01em; }
+[data-design="2"] .titre-page { font-size: clamp(2.1rem, 4.6vw, 3.4rem); font-weight: 700; letter-spacing: -.035em; line-height: 1.02; }
+[data-design="2"] .grand-titre { font-size: clamp(2rem, 4.4vw, 3.3rem); font-weight: 700; letter-spacing: -.035em; line-height: 1.02; }
+[data-design="2"] .section-tete h2, [data-design="2"] .h2 { font-size: 24px; font-weight: 700; letter-spacing: -.025em; }
+[data-design="2"] .chapo { font-size: 19px; line-height: 1.5; }
+[data-design="2"] .surtitre { display: inline-flex; align-items: center; gap: 8px; color: var(--texte-2); font-size: 12px; letter-spacing: .14em; }
+[data-design="2"] .surtitre::before { content: ""; width: 18px; height: 1px; background: var(--laiton); }
+[data-design="2"] .page { padding-block: 44px 96px; }
+
+/* ——— l'en-tête : une barre flottante, en verre dépoli ——— */
+[data-design="2"] .entete { background: transparent; border-bottom: 0; padding-top: 10px; pointer-events: none; }
+[data-design="2"] .entete-in { pointer-events: auto; max-width: 1240px; min-height: 60px; margin-top: 0; border-radius: 22px;
+  background: color-mix(in srgb, var(--carte) 78%, transparent); -webkit-backdrop-filter: saturate(1.6) blur(20px); backdrop-filter: saturate(1.6) blur(20px);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--trait) 70%, transparent), 0 18px 40px -28px rgba(20, 19, 17, .45); padding-left: 18px !important; padding-right: 12px !important; }
+[data-design="2"]:root[data-defile] .entete { background: transparent; box-shadow: none; }
+[data-design="2"] .cherche input { background: color-mix(in srgb, var(--fond-2) 80%, transparent); height: 40px; }
+[data-design="2"] .nav { gap: 20px; font-size: 14.5px; }
+[data-design="2"] .nav a:not(.btn):hover { text-decoration: none; color: var(--texte-2); }
+
+/* ——— boutons, champs, filtres ——— */
+[data-design="2"] .btn { border-radius: 999px; font-weight: 600; letter-spacing: -.005em; transition: transform .25s var(--ease), box-shadow .3s var(--ease), background .25s, border-color .25s, opacity .2s; }
+[data-design="2"] .btn:hover { transform: translateY(-1px); }
+[data-design="2"] .btn-noir { background: var(--noir); border-color: var(--noir); color: var(--sur-noir);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14), 0 10px 24px -14px rgba(20, 19, 17, .7); }
+[data-design="2"] .btn-noir:hover { opacity: 1; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), 0 16px 30px -14px rgba(20, 19, 17, .75); }
+[data-design="2"] .btn:not(.btn-noir) { background: var(--carte); }
+[data-design="2"] .champ { border-radius: 14px; background: var(--carte); border-color: var(--trait); transition: border-color .2s, box-shadow .2s; }
+[data-design="2"] .champ:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 16%, transparent); }
+[data-design="2"] .filtre { background: var(--carte); border-color: var(--trait); }
+[data-design="2"] .filtre[aria-pressed="true"] { background: var(--noir); color: var(--sur-noir); border-color: var(--noir); }
+
+/* ——— l'accueil : la scène graphite, sous une lumière de studio ——— */
+[data-design="2"] .portes { position: relative; margin-top: -86px; padding-top: 104px; padding-bottom: 28px; isolation: isolate; }
+[data-design="2"] .portes::before { content: ""; position: absolute; inset: 0 calc(50% - 50vw); z-index: -1;
+  background: radial-gradient(60% 70% at 72% 40%, #3b372f 0%, rgba(59, 55, 47, 0) 70%), radial-gradient(50% 60% at 18% 30%, #2a2722 0%, rgba(42, 39, 34, 0) 70%), var(--scene); }
+[data-design="2"] .portes::after { content: ""; position: absolute; left: calc(50% - 50vw); right: calc(50% - 50vw); bottom: -1px; height: 90px; z-index: -1; background: linear-gradient(transparent, var(--fond)); }
+[data-design="2"] .portes-in { height: clamp(600px, 82vh, 760px); gap: 14px; }
+[data-design="2"] .porte { border-radius: 32px; padding: 48px; }
+[data-design="2"] .porte-acheter .porte-texte { width: min(470px, 100%); }
+[data-design="2"] .porte-acheter { background: linear-gradient(160deg, rgba(255, 255, 255, .06), rgba(255, 255, 255, .015)); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08); color: var(--sur-scene); }
+[data-design="2"] .porte-vendre { background: #2b2a27; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07); color: var(--sur-scene); }
+[data-design="2"] .porte .surtitre { color: var(--laiton-clair); }
+[data-design="2"] .porte h1 { font-size: clamp(2.6rem, 5.4vw, 4.6rem); line-height: .98; letter-spacing: -.045em; font-weight: 700; color: #fff; }
+[data-design="2"] .porte h1 .serif, [data-design="2"] .porte h2 .serif { color: var(--laiton-clair); }
+[data-design="2"] .porte h2 { font-size: clamp(1.8rem, 3vw, 2.5rem); line-height: 1.02; letter-spacing: -.04em; font-weight: 700; color: #fff; }
+[data-design="2"] .porte-vendre p:not(.surtitre), [data-design="2"] .porte-sous { color: var(--sur-scene-2); }
+[data-design="2"] .porte .cherche-grand { background: rgba(255, 255, 255, .96); border-radius: 999px; padding: 6px 6px 6px 20px; box-shadow: 0 20px 50px -24px rgba(0, 0, 0, .8); color: #141311; }
+[data-design="2"] .porte .cherche-grand .btn-noir { background: #141311; border-color: #141311; color: #f6f3ee; }
+[data-design="2"] .porte .direct, [data-design="2"] .porte .direct strong { color: var(--sur-scene-2); }
+[data-design="2"] .porte .direct strong { color: var(--sur-scene); }
+[data-design="2"] .porte .btn-noir { background: var(--sur-scene); border-color: var(--sur-scene); color: #141311; }
+[data-design="2"] .pile { width: 330px; height: 330px; right: 26px; bottom: -44px; }
+[data-design="2"] .pile::before { content: ""; position: absolute; inset: -20% -30% 10%; background: radial-gradient(closest-side, rgba(231, 207, 155, .22), transparent); z-index: -1; }
+[data-design="2"] .pile-photo { width: 172px; border-radius: 22px; box-shadow: 0 40px 70px -30px rgba(0, 0, 0, .85), 0 0 0 1px rgba(255, 255, 255, .06); }
+[data-design="2"] .vaporise { height: min(380px, 60%); }
+/* la porte « Vendre » est toujours sur la scène : la photo du flacon sur fond graphite, la brume en crème */
+[data-design="2"] .porte-vendre .v-clair { display: none; }
+[data-design="2"] .porte-vendre .v-sombre { display: block; }
+[data-design="2"] .porte-vendre .brume circle { fill: var(--sur-scene); }
+@media (max-width: 960px) {
+  [data-design="2"] .portes { margin-top: -120px; padding-top: 136px; }
+  [data-design="2"] .portes-in { height: auto; }
+  [data-design="2"] .porte { padding: 30px 24px; }
+}
+@media (max-width: 640px) {
+  [data-design="2"] .pile { width: 100%; height: 260px; right: auto; bottom: auto; }
+  [data-design="2"] .pile-photo { width: 150px; }
+  [data-design="2"] .porte h1 { font-size: 2.6rem; }
+}
+
+/* ——— les annonces : des cartes posées sur le papier ——— */
+[data-design="2"] .ruban-section { padding-top: 72px; }
+[data-design="2"] .ruban { grid-auto-columns: 256px; gap: 20px; padding-bottom: 28px; }
+[data-design="2"] .carte-lien { gap: 3px; }
+[data-design="2"] .carte-photo { border-radius: 22px; margin-bottom: 14px; box-shadow: var(--ombre); background: var(--carte); }
+@media (hover: hover) { [data-design="2"] .carte-lien:hover .carte-photo { translate: 0 -6px; box-shadow: var(--ombre-forte); } }
+[data-design="2"] .carte-prix { font-family: var(--titre); font-size: 20px; letter-spacing: -.02em; }
+[data-design="2"] .carte-nom { font-size: 15.5px; font-weight: 600; letter-spacing: -.01em; }
+[data-design="2"] .carte-maison { text-transform: uppercase; letter-spacing: .08em; font-size: 11.5px; font-weight: 600; }
+[data-design="2"] .etiq { -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+[data-design="2"] .coeur { background: rgba(255, 255, 255, .86); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); box-shadow: 0 6px 16px -8px rgba(0, 0, 0, .4); }
+[data-design="2"] .resultats { gap: 28px 20px; }
+
+/* ——— « point par point » : la deuxième scène graphite ——— */
+[data-design="2"] .anatomie { position: relative; isolation: isolate; margin-top: 96px; padding-block: 96px; color: var(--sur-scene); }
+[data-design="2"] .anatomie::before { content: ""; position: absolute; inset: 0 calc(50% - 50vw); z-index: -1;
+  background: radial-gradient(55% 70% at 75% 50%, #34302a 0%, rgba(52, 48, 42, 0) 70%), var(--scene); }
+[data-design="2"] .anatomie .grand-titre { color: #fff; }
+[data-design="2"] .anatomie .surtitre { color: var(--laiton-clair); }
+[data-design="2"] .anatomie :is(.aide, .anat-txt small) { color: var(--sur-scene-2); }
+[data-design="2"] .anat-points button { color: var(--sur-scene); }
+[data-design="2"] .anat-points button:hover { background: rgba(255, 255, 255, .05); }
+[data-design="2"] .anat-points button[aria-selected="true"] { background: rgba(255, 255, 255, .08); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08); }
+[data-design="2"] .anatomie .lien { color: var(--laiton-clair); }
+[data-design="2"] .anat-carte { background: var(--carte); color: var(--texte); box-shadow: 0 0 0 1px rgba(255, 255, 255, .06), 0 60px 100px -40px rgba(0, 0, 0, .9); }
+
+/* ——— la réception, les tuiles ——— */
+[data-design="2"] .reception-section { margin-top: 0; padding-block: 110px; background: var(--fond); }
+[data-design="2"] .rec-item { background: var(--carte); box-shadow: var(--ombre); border-radius: 22px; }
+[data-design="2"] .accueil-duo { gap: 18px; }
+[data-design="2"] .tuile { border-radius: 30px; padding: 36px; box-shadow: var(--ombre); }
+[data-design="2"] .tuile-placard { background: linear-gradient(150deg, #efe6d6, #e4d6bd); color: #141311; }
+[data-design="2"] .tuile-verif { background: var(--scene); color: var(--sur-scene); }
+[data-design="2"] .tuile-verif .aide { color: var(--sur-scene-2); }
+[data-design="2"] .tuile-verif .surtitre { color: var(--laiton-clair); }
+[data-design="2"] .tuile .h2 { font-size: clamp(1.5rem, 2.4vw, 2rem); letter-spacing: -.035em; line-height: 1.08; }
+
+/* ——— les pages : fiche d'annonce, blocs, tableaux ——— */
+[data-design="2"] .galerie-reelle img, [data-design="2"] .galerie-grande { border-radius: 22px; }
+[data-design="2"] .galerie-reelle figure { background: var(--carte); border-radius: 22px; box-shadow: var(--ombre); overflow: hidden; }
+[data-design="2"] .fiche h1 { font-family: var(--titre); font-size: clamp(2rem, 3.6vw, 2.8rem); letter-spacing: -.035em; line-height: 1.02; font-weight: 700; }
+[data-design="2"] .fiche-maison { text-transform: uppercase; letter-spacing: .12em; font-size: 12px; font-weight: 600; }
+[data-design="2"] .fiche-prix { font-family: var(--titre); font-size: clamp(2.2rem, 4vw, 3rem); letter-spacing: -.04em; }
+[data-design="2"] :is(.action-bloc, .bientot, .fiche-auto, .avis, .apercu, .bloc-form) { background: var(--carte); border-radius: 24px; box-shadow: var(--ombre); }
+[data-design="2"] .total-ligne dd { font-family: var(--titre); font-size: 20px; letter-spacing: -.02em; }
+
+/* ——— le pied de page : la scène, le grand logo en crème ——— */
+[data-design="2"] .pied-signature { background: var(--scene); color: var(--sur-scene); position: relative; isolation: isolate; }
+[data-design="2"] .pied-signature::before { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(60% 50% at 30% 100%, #35312a 0%, rgba(53, 49, 42, 0) 70%); }
+[data-design="2"] .pied-signature :is(.pied-cols a, .pied-cols .lien-bouton, .pied-bas, .pied-legal a) { color: var(--sur-scene-2); }
+[data-design="2"] .pied-signature :is(.pied-titre, .pied-phrase) { color: var(--sur-scene) !important; }
+[data-design="2"] .pied-signature .pied-phrase { font-family: var(--serif); font-style: italic; font-weight: 400 !important; font-size: clamp(1.6rem, 3vw, 2.4rem) !important; letter-spacing: -.01em; }
+[data-design="2"] .pied-signature .pied-cols a:hover { color: var(--sur-scene); }
+[data-design="2"] .pied-geant { color: var(--sur-scene); }
+[data-design="2"] .pied-bas { border-top-color: rgba(255, 255, 255, .1); }
+
+@media (prefers-reduced-motion: reduce) { [data-design="2"] body::after { display: none; } }
