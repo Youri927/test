@@ -19,6 +19,8 @@ export const dynamic = 'force-dynamic';
 const SITE = process.env.SITE_URL || 'https://respray.fr';
 const LD = [
   {'@context': 'https://schema.org', '@type': 'Organization', name: 'Respray', url: SITE, logo: `${SITE}/bimi/respray-512.png`, email: 'contact@respray.fr', description: 'Plateforme française de parfum de seconde main entre particuliers : annonces vérifiées avant d\'être en ligne, paiement bloqué, 7 jours pour vérifier.'},
+  // l'image principale de l'accueil (la carte de partage, de vraies photos de flacons) : ce que Google devrait montrer en miniature
+  {'@context': 'https://schema.org', '@type': 'WebPage', url: SITE, name: 'Respray', primaryImageOfPage: {'@type': 'ImageObject', url: `${SITE}/opengraph-image.png`, width: 1200, height: 630}},
   {'@context': 'https://schema.org', '@type': 'WebSite', name: 'Respray', url: SITE, inLanguage: 'fr-FR', potentialAction: {'@type': 'SearchAction', target: {'@type': 'EntryPoint', urlTemplate: `${SITE}/parfums?q={q}`}, 'query-input': 'required name=q'}},
 ];
 

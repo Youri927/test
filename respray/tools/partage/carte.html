@@ -1,0 +1,29 @@
+<!doctype html>
+<!-- L'image de partage (Google, réseaux, messageries) : 1200 × 630. Rendue par tools/partage/rendre.cjs. -->
+<html lang="fr"><head><meta charset="utf-8">
+<style>
+@font-face { font-family: Inter; src: url(../../public/fonts/inter-400-700.woff2) format('woff2'); font-weight: 400 700; }
+* { margin: 0; box-sizing: border-box; }
+body { width: 1200px; height: 630px; overflow: hidden; background: #1b1a18; color: #f2efe9; font-family: Inter, sans-serif; }
+.carte { position: relative; width: 1200px; height: 630px; padding: 78px 0 0 86px; }
+.logo { height: 76px; color: #f2efe9; }
+.logo svg { height: 100%; width: auto; overflow: visible; }
+h1 { margin-top: 100px; font-weight: 650; font-size: 58px; line-height: 1.06; letter-spacing: -.035em; }
+h1 em { font-style: normal; color: #8fcbd1; }
+p { margin-top: 30px; font-size: 25px; line-height: 1.5; color: #a7a29a; }
+.pile { position: absolute; right: 36px; bottom: -70px; width: 430px; height: 500px; }
+.pile img { position: absolute; bottom: 0; left: 50%; width: 205px; border-radius: 22px; box-shadow: 0 40px 60px -30px rgba(0,0,0,.7); transform-origin: 50% 110%; }
+.pile img:nth-child(1) { transform: translateX(calc(-50% - 108px)) rotate(-9deg); }
+.pile img:nth-child(2) { z-index: 2; bottom: 46px; transform: translateX(-50%); }
+.pile img:nth-child(3) { transform: translateX(calc(-50% + 108px)) rotate(9deg); }
+</style></head>
+<body><div class="carte">
+  <div class="logo">LOGO</div>
+  <h1>Le parfum de seconde main,<br><em>sans le doute.</em></h1>
+  <p>Chaque annonce vérifiée avant d'être en ligne<br>Paiement bloqué · 7 jours pour vérifier</p>
+  <div class="pile">
+    <img src="../../public/demo/pile-amouage.webp" alt="">
+    <img src="../../public/demo/pile-kurkdjian.webp" alt="">
+    <img src="../../public/demo/pile-vuitton.webp" alt="">
+  </div>
+</div></body></html>

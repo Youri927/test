@@ -4,3 +4,4 @@ node_modules/
 photos-envoyees/
 next-env.d.ts
 *.tsbuildinfo
+tools/partage/.carte-rendue.html
