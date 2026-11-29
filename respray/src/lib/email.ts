@@ -97,8 +97,8 @@ export function modele(m: Mail) {
   const paragraphes = m.texte.split(/\n\n+/).map((p) => `<p style="margin:0 0 14px 0">${e(p).replace(/\n/g, '<br>')}</p>`).join('');
   const preheader = m.texte.replace(/^Bonjour[^\n]*\n+/, '').split(/\n/)[0].slice(0, 140);
 
-  // l'illustration animée, en tête de la carte, sur toute sa largeur
-  const animation = `<tr><td style="padding:0;line-height:0;font-size:0"><img src="${image(`/email/anim/${scene}.gif`)}" width="580" alt="" style="display:block;width:100%;max-width:580px;height:auto;border:0;border-radius:28px 28px 0 0"></td></tr>`;
+  // l'illustration animée, en tête de la carte, sur toute sa largeur ; le logo (blanc) est dans l'image : lisible en mode sombre
+  const animation = `<tr><td style="padding:0;line-height:0;font-size:0"><a href="${SITE}" style="text-decoration:none"><img src="${image(`/email/anim/${scene}.gif`)}" width="580" alt="Respray" style="display:block;width:100%;max-width:580px;height:auto;border:0;border-radius:28px 28px 0 0"></a></td></tr>`;
 
   const pastille = m.badge ? ligne(`<span style="display:inline-block;padding:6px 12px;border-radius:999px;background:${fond};color:${couleur};font-size:11.5px;font-weight:700;letter-spacing:.7px;text-transform:uppercase">${e(m.badge)}</span>`, 14) : '';
   const titre = ligne(`<h1 class="titre" style="margin:0;font-size:30px;line-height:1.12;font-weight:700;letter-spacing:-.9px;color:${ENCRE}">${e(m.titre)}</h1>`, 14);
@@ -175,7 +175,6 @@ export function modele(m: Mail) {
 <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:${FOND}">${e(preheader)}&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${FOND}"><tr><td align="center" style="padding:26px 12px 36px">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:580px;font-family:${POLICE};color:${ENCRE}">
-    <tr><td align="center" style="padding:0 0 22px"><a href="${SITE}" style="text-decoration:none"><img src="${image('/email/logo.png')}" width="112" alt="respray" style="display:block;border:0;height:auto;margin:0 auto"></a></td></tr>
     <tr><td style="background:#ffffff;border-radius:28px;box-shadow:0 18px 40px -26px rgba(20,40,40,.35)">
       ${table(`${animation}<tr><td class="corps" style="padding:30px 30px 28px">${table(`${pastille}${titre}
         ${ligne(`<div style="font-size:15.5px;line-height:1.6;color:#3a3a3c">${paragraphes}</div>`, 10)}
