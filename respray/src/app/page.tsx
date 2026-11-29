@@ -62,7 +62,7 @@ export default async function Accueil() {
           <div className="porte porte-acheter">
             <div className="porte-texte">
               <p className="surtitre">Acheter</p>
-              <h1>Le parfum de seconde main, <span className="serif">sans le doute.</span></h1>
+              <h1>Le parfum de seconde main, sans le doute.</h1>
               <p className="porte-sous">Chaque annonce est vérifiée par l&apos;équipe avant d&apos;être en ligne. Et vous avez 7 jours, flacon en main, pour vérifier à votre tour.</p>
               <form className="cherche-grand" action="/parfums" role="search">
                 <label className="vh" htmlFor="q-hero">Rechercher un parfum ou une maison</label>
@@ -77,7 +77,7 @@ export default async function Accueil() {
           <Link className="porte porte-vendre" href="/vendre">
             <div className="porte-texte">
               <p className="surtitre">Vendre</p>
-              <h2>Il dort dans un placard ? <span className="serif">Vendez‑le</span> en six photos.</h2>
+              <h2>Il dort dans un placard ? Vendez‑le en six photos.</h2>
               <p>Une vérification, et il est en ligne. 5 % de commission seulement, 0 % pour les vendeurs fondateurs.</p>
               <span className="btn btn-noir">Vendre un parfum <Ico n="fleche" /></span>
             </div>
