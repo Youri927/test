@@ -90,4 +90,7 @@ for nom, fond, force in [('vendre', (233, 232, 238), 0.30), ('vendre-sombre', (4
     porte.alpha_composite(fl, (x0, y0))
     porte.convert('RGB').save(RACINE / f'public/demo/{nom}.webp', quality=90)
 buse = {'x': round((x0 + buse_local[0] * echelle) / W, 3), 'y': round((y0 + buse_local[1] * echelle) / H, 3)}
+# le flacon seul, détouré, pour l'animation des e-mails (tools/emails/scenes.html), avec la position de la buse
+fl.save(RACINE / 'tools/emails/flacon.png')
+(RACINE / 'tools/emails/flacon.json').write_text(json.dumps({'largeur': fl.width, 'hauteur': fl.height, 'buse': [round(buse_local[0] * echelle), round(buse_local[1] * echelle)]}))
 print(json.dumps({'buse': buse, 'flacon': fl.size}))

@@ -3,7 +3,7 @@ import 'server-only';
    SMTP_USER, SMTP_PASS). Sans SMTP_HOST (développement), rien ne part : l'e-mail est seulement noté comme « simulé ».
    Chaque e-mail laisse une ligne dans la table emails.
 
-   Le modèle : en tête, une illustration animée (GIF) selon le message ; puis la pastille d'état, le titre, la carte du parfum,
+   Le modèle : en tête, une illustration animée (GIF, ambiance graphite) selon le message ; puis la pastille d'état, le titre, la carte du parfum,
    avec sa photo, le suivi de la commande, le récapitulatif, le bouclier, un bouton noir. Tableaux et styles en ligne :
    c'est ce que lisent Gmail, Outlook et Apple Mail. Les images sont servies par le site (public/email). */
 import nodemailer, {type Transporter} from 'nodemailer';
@@ -141,9 +141,9 @@ export function modele(m: Mail) {
         .join('')), 8)
     : '';
 
-  // le bouton : pétrole (la couleur du site), pleine largeur, facile au doigt
+  // le bouton : graphite, comme les boutons du site, pleine largeur, facile au doigt
   const bouton = url
-    ? ligne(table(`<tr><td align="center" style="border-radius:16px;background:${PETROLE}"><a href="${e(url)}" style="display:block;padding:17px 20px;font-family:${POLICE};font-size:16px;font-weight:600;color:#ffffff;text-decoration:none;border-radius:16px">${e(m.bouton || 'Voir sur Respray')}&nbsp;&nbsp;&rarr;</a></td></tr>`), m.note ? 22 : 4)
+    ? ligne(table(`<tr><td align="center" style="border-radius:16px;background:${ENCRE}"><a href="${e(url)}" style="display:block;padding:17px 20px;font-family:${POLICE};font-size:16px;font-weight:600;color:#ffffff;text-decoration:none;border-radius:16px">${e(m.bouton || 'Voir sur Respray')}&nbsp;&nbsp;&rarr;</a></td></tr>`), m.note ? 22 : 4)
     : '';
 
   const note = m.note
