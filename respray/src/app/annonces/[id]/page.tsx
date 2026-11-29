@@ -120,6 +120,7 @@ export default async function Annonce({params}: {params: Promise<{id: string}>})
           ) : null}
           <dl className="details">{lignes.filter(([, v]) => v).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
           {a.description ? <p className="fiche-desc">{a.description}</p> : null}
+          <div className="fiche-achat">
           <dl className="total">
             <div><dt>Parfum</dt><dd>{eur2(prix)}</dd></div>
             <div><dt>Protection acheteur</dt><dd>{offerte ? <><s>{eur2(pr)}</s> offerte</> : eur2(pr)}</dd></div>
@@ -150,8 +151,12 @@ export default async function Annonce({params}: {params: Promise<{id: string}>})
               <Link className="btn btn-large" href={m ? `/messages/${a.id}` : `/connexion?retour=/messages/${a.id}`}>Poser une question au vendeur</Link>
             </div>
           ) : null}
+          </div>
           <div className="protection"><h2>Protection acheteur</h2><p>Votre paiement reste bloqué jusqu'à ce que vous ayez vérifié le parfum. Vous avez <strong>7 jours après la livraison</strong> : s'il n'est pas conforme à l'annonce, vous êtes remboursé.</p></div>
           <p className="aide">Vendu par <Link className="lien-souligne" href={`/vendeur/${a.vendeur.pseudo}`}>@{a.vendeur.pseudo}</Link>{a.vendeur.note ? <> · <span className="etoiles" aria-hidden="true">★</span> {a.vendeur.note.moyenne.toLocaleString('fr-FR')} ({a.vendeur.note.n} avis)</> : ''}{a.vendeur.fondateur ? ' · vendeur fondateur' : ''} · membre depuis {new Intl.DateTimeFormat('fr-FR', {month: 'long', year: 'numeric'}).format(a.vendeur.creeLe)} · {ventes} annonce{ventes > 1 ? 's' : ''} vérifiée{ventes > 1 ? 's' : ''}{a.mainPropre ? ` · remise en main propre possible à ${a.ville}` : ''}</p>
+          {a.statut === 'publiee' && !moiVendeur ? (
+            <div className="vt-barre-achat" aria-hidden="true"><span><b>{eur2(prix + (offerte ? 0 : pr) + envoiPour(a))}</b><small>livraison et protection comprises</small></span><Link className="btn btn-noir" tabIndex={-1} href={m ? `/acheter/${a.id}` : `/connexion?retour=/acheter/${a.id}`}>Acheter</Link></div>
+          ) : null}
           {a.parfum ? <Odeur senteur={senteur} famille={a.parfum.famille} notes={a.parfum.notes} proches={voisins} liens={liens} /> : null}
         </div>
       </div>
