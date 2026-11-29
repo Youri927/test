@@ -50,6 +50,7 @@ details.bo-plus[open] > summary { margin-bottom: 10px; }
 .fondateurs-avantages span { color: var(--texte-2); }
 .fondateurs-form { padding: 24px; border-radius: 22px; background: var(--fond-2); }
 .badge-fondateur { justify-self: start; margin-top: 4px; padding: 2px 8px; border-radius: 99px; background: var(--accent-fond); color: var(--accent); font-size: 12px; font-weight: 600; }
+.badge-identite { justify-self: start; margin: 4px 0 0 6px; padding: 2px 8px; border-radius: 99px; background: color-mix(in srgb, var(--vert) 14%, transparent); color: var(--vert); font-size: 12px; font-weight: 600; }
 .parrainage { display: grid; gap: 10px; padding: 24px; border-radius: 22px; background: var(--fond-2); margin-top: 24px; }
 .lien-parrain { padding: 10px 14px; border-radius: 12px; background: var(--fond); overflow-wrap: anywhere; }
 @media (max-width: 760px) { .fondateurs-grille { grid-template-columns: minmax(0, 1fr); } }

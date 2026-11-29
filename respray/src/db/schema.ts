@@ -29,6 +29,11 @@ export const membres = pgTable(
     // les versements : le compte Stripe Connect du vendeur, et s'il peut recevoir de l'argent
     stripeCompte: text('stripe_compte'),
     versementsOk: boolean('versements_ok').notNull().default(false),
+    // l'identité du vendeur, vérifiée par Stripe Identity (pièce d'identité + selfie) : obligatoire dès sa première vente,
+    // avant l'envoi. Respray ne garde que le résultat ; les documents restent chez Stripe.
+    identite: text('identite', {enum: ['aucune', 'en_cours', 'verifiee', 'a_refaire']}).notNull().default('aucune'),
+    identiteSession: text('identite_session'),
+    identiteLe: timestamp('identite_le', {withTimezone: true}),
     // les e-mails facultatifs (envies arrivées, offres, messages) ; les e-mails essentiels partent toujours
     emailsActivite: boolean('emails_activite').notNull().default(true),
     // l'adresse d'expéditeur du vendeur, imprimée sur l'étiquette Mondial Relay (jamais montrée à l'acheteur)
@@ -360,4 +365,24 @@ export const avis = pgTable(
     creeLe: timestamp('cree_le', {withTimezone: true}).notNull().defaultNow(),
   },
   (t) => [uniqueIndex('avis_commande').on(t.commandeId), index('avis_vendeur').on(t.vendeurId)],
+);
+
+/* la garantie Respray contre les contrefaçons : après la vérification de 7 jours, l'acheteur qui découvre que son
+   parfum est un faux peut le signaler pendant 6 mois ; l'équipe demande le flacon, l'examine, et rembourse */
+export const garanties = pgTable(
+  'garanties',
+  {
+    id: serial('id').primaryKey(),
+    commandeId: integer('commande_id').notNull().references(() => commandes.id),
+    acheteurId: integer('acheteur_id').notNull().references(() => membres.id),
+    statut: text('statut', {enum: ['ouverte', 'retour', 'recue', 'remboursee', 'refusee']}).notNull().default('ouverte'),
+    texte: text('texte').notNull(),
+    // ce que l'équipe a écrit à l'acheteur (instructions de retour, décision motivée)
+    reponse: text('reponse').notNull().default(''),
+    montant: real('montant'),
+    remboursementId: text('remboursement_id'),
+    creeLe: timestamp('cree_le', {withTimezone: true}).notNull().defaultNow(),
+    decideeLe: timestamp('decidee_le', {withTimezone: true}),
+  },
+  (t) => [index('garanties_commande').on(t.commandeId), index('garanties_statut').on(t.statut)],
 );

@@ -47,6 +47,7 @@ export default async function Vendeur({params, searchParams}: {params: Promise<{
           <h1 className="titre-page">@{v.pseudo}</h1>
           <p className="chapo">
             {v.fondateur ? <span className="badge-fondateur">Vendeur fondateur</span> : null}
+            {v.identite === 'verifiee' ? <span className="badge-identite">✓ Identité vérifiée</span> : null}
             Membre depuis {mois.format(v.creeLe)}{v.ville ? ` · ${v.ville}` : ''}
           </p>
           <p className="profil-note">{note ? <><span className="etoiles" aria-hidden="true">{etoiles(note.moyenne)}</span> <strong>{note.moyenne.toLocaleString('fr-FR')}</strong> · <a href="#avis">{note.n} avis</a></> : 'Pas encore d\'avis'}</p>

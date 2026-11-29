@@ -9,6 +9,7 @@ import {exigerMembre, exigerEquipe, moi} from '@/lib/auth';
 import {stripe, centimes, cle} from '@/lib/stripe';
 import {relaisPres, simule, creerExpedition, expediteurValide, type Expediteur} from '@/lib/envoi';
 import {prixPour, protectionOfferte, montants, synchroniser, annuler, remiseEnMain, confirmer, ouvrirLitige, rembourserLitige, actualiserVersements, taches, deposee as marquerDeposee, livree as marquerLivree, type Commande} from '@/lib/commandes';
+import {actualiserIdentite} from '@/lib/identite';
 import {MISES_EN_AVANT, SEUIL_ASSURANCE, COLIS, envoiPour, taillecolis, commission} from '@/lib/regles';
 
 const site = () => process.env.SITE_URL || 'http://localhost:3100';
@@ -114,6 +115,8 @@ export async function simulerArrivee(f: FormData) {
 export type EtatCode = {erreur?: string};
 export async function saisirCode(_: EtatCode, f: FormData): Promise<EtatCode> {
   const c = await commandeDe(f, 'vendeur');
+  // le vendeur fait vérifier son identité avant de remettre le flacon (garantie Respray)
+  if ((await actualiserIdentite(c.vendeurId).catch(() => 'aucune')) !== 'verifiee') return {erreur: 'Vérifiez d\'abord votre identité (deux minutes) : c\'est obligatoire avant de remettre le flacon.'};
   if (!(await remiseEnMain(c, String(f.get('code') || '')))) return {erreur: 'Ce n\'est pas le bon code. Demandez à l\'acheteur celui affiché dans sa commande.'};
   retour(c);
   return {};
@@ -212,6 +215,8 @@ export async function obtenirEtiquette(f: FormData) {
   if (!c || c.vendeurId !== m.id || c.mode !== 'relais' || !c.relais || c.statut !== 'payee' || c.etiquette || simule()) redirect(`/commandes/${id}`);
   const texte = (k: string) => String(f.get(k) || '').trim().slice(0, 80);
   const exp: Expediteur = {nom: texte('nom'), rue: texte('rue'), cp: texte('cp').replace(/\D/g, ''), ville: texte('ville'), tel: texte('tel')};
+  // l'identité du vendeur est vérifiée avant le premier envoi (garantie Respray)
+  if ((await actualiserIdentite(m.id).catch(() => 'aucune')) !== 'verifiee') redirect(`/compte/identite?retour=${encodeURIComponent(`/commandes/${id}/etiquette`)}`);
   if (!expediteurValide(exp)) redirect(`/commandes/${id}/etiquette?erreur=adresse`);
   await db.update(schema.membres).set({expediteur: exp}).where(eq(schema.membres.id, m.id));
   const acheteur = await db.query.membres.findFirst({where: eq(schema.membres.id, c.acheteurId)});

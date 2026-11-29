@@ -100,3 +100,7 @@ export function proprement(s: string) {
 
 /* « Maison Francis Kurkdjian », « Baccarat Rouge 540 » → « maison-francis-kurkdjian-baccarat-rouge-540 » */
 export const lien = (...mots: string[]) => normal(mots.join(' ')).replace(/&/g, ' et ').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+/* la garantie Respray contre les contrefaçons : jusqu'à 6 mois après la confirmation de la commande */
+export const GARANTIE_MOIS = 6;
+export const finGarantie = (confirmeeLe: Date) => { const d = new Date(confirmeeLe); d.setMonth(d.getMonth() + GARANTIE_MOIS); return d; };

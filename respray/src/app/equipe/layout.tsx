@@ -14,10 +14,12 @@ export default async function Equipe({children}: {children: React.ReactNode}) {
   const cands = await db.$count(schema.candidatures, eq(schema.candidatures.statut, 'nouvelle'));
   const litiges = await db.$count(schema.commandes, eq(schema.commandes.statut, 'litige'));
   const signales = await db.$count(schema.avis, eq(schema.avis.signale, true));
+  const garanties = await db.$count(schema.garanties, inArray(schema.garanties.statut, ['ouverte', 'recue']));
   const nav: [string, string, number][] = [
     ['/equipe', 'Annonces à vérifier', attente],
     ['/equipe/en-ligne', 'En ligne', enLigne],
     ['/equipe/commandes', 'Commandes et litiges', litiges],
+    ['/equipe/garanties', 'Garantie contrefaçons', garanties],
     ['/equipe/maisons', 'Maisons et parfums proposés', props],
     ['/equipe/fondateurs', 'Vendeurs fondateurs', cands],
     ['/equipe/avis', 'Avis signalés', signales],

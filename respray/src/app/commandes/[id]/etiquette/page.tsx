@@ -6,6 +6,7 @@ import {exigerMembre} from '@/lib/auth';
 import {simule} from '@/lib/envoi';
 import {obtenirEtiquette} from '@/app/actions/commandes';
 import {BoutonEnvoi} from '@/components/BoutonEnvoi';
+import {actualiserIdentite} from '@/lib/identite';
 
 export const metadata = {title: 'Étiquette'};
 export const dynamic = 'force-dynamic';
@@ -45,6 +46,18 @@ export default async function Etiquette({params, searchParams}: {params: Promise
           <h1 className="titre-page">Création de l&apos;étiquette…</h1>
           <p className="chapo">Mondial Relay prépare votre étiquette. Rechargez la page dans quelques secondes.</p>
           <Link className="btn btn-noir" href={`/commandes/${c.id}/etiquette`}>Recharger</Link>
+        </div>
+      );
+    }
+    // l'identité du vendeur est vérifiée avant le premier envoi
+    if ((await actualiserIdentite(m.id).catch(() => m.identite)) !== 'verifiee') {
+      return (
+        <div className="env page page-etroite">
+          <p className="surtitre">Commande {c.id}</p>
+          <h1 className="titre-page">D&apos;abord, votre identité</h1>
+          <p className="chapo">Avant votre premier envoi, Respray vérifie l&apos;identité du vendeur : une pièce d&apos;identité et un selfie, par Stripe, en deux minutes. C&apos;est ce qui permet de garantir aux acheteurs qu&apos;on sait qui vend.</p>
+          <Link className="btn btn-noir btn-large" href={`/compte/identite?retour=${encodeURIComponent(`/commandes/${c.id}/etiquette`)}`}>Vérifier mon identité</Link>
+          <p className="aide">Le colis doit être déposé avant le {new Intl.DateTimeFormat('fr-FR', {day: 'numeric', month: 'long'}).format(c.deposerAvant!)} : faites-le maintenant pour garder de la marge.</p>
         </div>
       );
     }

@@ -46,7 +46,7 @@ export default async function Compte({searchParams}: {searchParams: Promise<{pro
         <form action={deconnexion}><button className="btn btn-petit" type="submit">Se déconnecter</button></form>
       </div>
       <nav className="compte-raccourcis" aria-label="Mon espace">
-        <Link href="/activite">Activité</Link><Link href="/commandes">Mes commandes</Link><Link href="/compte/versements">Mes versements</Link><Link href="/messages">Messages</Link><Link href="/placard">Mon placard</Link><Link href="#envies">Mes envies</Link>
+        <Link href="/activite">Activité</Link><Link href="/commandes">Mes commandes</Link><Link href="/compte/versements">Mes versements</Link><Link href="/compte/identite">{m.identite === 'verifiee' ? 'Identité vérifiée ✓' : 'Vérifier mon identité'}</Link><Link href="/messages">Messages</Link><Link href="/placard">Mon placard</Link><Link href="#envies">Mes envies</Link>
       </nav>
       {q.propose ? <p className="envie-ok" role="status">✓ Prix proposé à {Number(q.propose) > 1 ? `${q.propose} personnes : elles sont prévenues, et ont` : `${q.propose} personne : elle est prévenue, et a`} 48 heures pour en profiter.</p> : null}
       {q.mdp === 'ok' ? <p className="envie-ok" role="status">✓ Mot de passe changé.</p> : null}

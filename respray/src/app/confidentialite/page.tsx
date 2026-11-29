@@ -19,13 +19,15 @@ export default function Confidentialite() {
             <li><strong>Vos commandes</strong> : montants, point relais choisi, suivi, échanges avec l'équipe en cas de litige.</li>
             <li><strong>Vos messages</strong> avec les autres membres. Les coordonnées et moyens de paiement extérieurs y sont masqués automatiquement.</li>
             <li><strong>Votre activité</strong> : favoris, liste d'envies, placard, offres, notifications.</li>
-            <li><strong>Paiement et versements</strong> : collectés et conservés par Stripe, pas par Respray. Respray ne voit ni votre numéro de carte, ni vos papiers d'identité, ni votre IBAN ; il ne connaît que l'identifiant de votre compte Stripe et son statut.</li>
+            <li><strong>Paiement et versements</strong> : collectés et conservés par Stripe, pas par Respray. Respray ne voit ni votre numéro de carte ni votre IBAN ; il ne connaît que l'identifiant de votre compte Stripe et son statut.</li>
+            <li><strong>Vérification d'identité des vendeurs</strong> : obligatoire dès la première vente. La photo de votre pièce d'identité, votre selfie et les informations lues sur la pièce sont collectés et conservés par Stripe (service Stripe Identity). La comparaison du selfie avec la photo de la pièce utilise des données biométriques : elle n'a lieu qu'avec votre consentement explicite, recueilli par Stripe au début de la vérification. Respray ne stocke que le résultat (vérifiée ou non), sa date et l'identifiant de la vérification ; l'équipe ne consulte le détail chez Stripe qu'en cas de litige, de contrefaçon signalée ou de demande d'une autorité.</li>
+            <li><strong>Garantie contre les contrefaçons</strong> : votre signalement, les échanges avec l'équipe, l'examen du flacon renvoyé et la décision.</li>
           </ul>
         )},
         {id: 'pourquoi', t: 'Pourquoi, et sur quelle base', c: (
           <ul className="legal-liste">
             <li><strong>Faire fonctionner le service</strong> (compte, annonces, vérification, paiement, envoi, versements, litiges) : exécution du contrat.</li>
-            <li><strong>Prévenir la fraude et les contrefaçons</strong>, sécuriser la plateforme, masquer les coordonnées dans les messages : intérêt légitime de Respray et de ses membres.</li>
+            <li><strong>Prévenir la fraude et les contrefaçons</strong>, sécuriser la plateforme, masquer les coordonnées dans les messages, vérifier l'identité des vendeurs et pouvoir se retourner contre le vendeur d'une contrefaçon : intérêt légitime de Respray et de ses membres, et exécution du contrat (la vérification est une condition pour vendre). La partie biométrique de la vérification (selfie) repose sur votre consentement explicite ; sans elle, vous pouvez publier mais pas conclure de vente.</li>
             <li><strong>Respecter la loi</strong> : comptabilité, déclaration annuelle des vendeurs à l'administration fiscale au-delà des seuils légaux, réponses aux autorités : obligation légale.</li>
             <li><strong>Vous prévenir</strong> (envie arrivée, offre, message, colis) par l'activité du site et par e-mail : exécution du contrat ; vous pouvez désactiver les e-mails non indispensables dans votre compte.</li>
           </ul>
@@ -42,6 +44,8 @@ export default function Confidentialite() {
             <li>Annonces et photos : le temps de l'annonce, puis 3 ans pour les éventuels litiges et la lutte contre la fraude.</li>
             <li>Commandes et pièces comptables : 10 ans (obligation légale).</li>
             <li>Messages : 3 ans après le dernier message de la conversation.</li>
+            <li>Résultat de la vérification d'identité : tant que le compte existe, puis 3 ans (litiges, garantie contre les contrefaçons, fraude). Les documents et le selfie sont conservés par Stripe selon sa propre politique (stripe.com/fr/privacy).</li>
+            <li>Demandes de garantie : 5 ans après la décision (prescription).</li>
           </ul>
         )},
         {id: 'droits', t: 'Vos droits', c: <p>Vous pouvez accéder à vos données, les corriger, les faire effacer, en demander une copie (portabilité), vous opposer à un traitement ou le limiter, et donner des directives pour après votre décès. Écrivez à {SOCIETE.email} : nous répondons sous un mois. Certaines données doivent être gardées malgré une demande d'effacement (commandes, obligations fiscales). Vous pouvez aussi saisir la CNIL (cnil.fr).</p>},

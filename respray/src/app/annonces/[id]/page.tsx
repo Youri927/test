@@ -6,7 +6,7 @@ import {db, schema} from '@/db';
 import {annonce} from '@/lib/annonces';
 import {moi} from '@/lib/auth';
 import {tousLesParfums, lienParfum} from '@/lib/catalogue';
-import {PHOTOS, CONTROLES, protection, envoiPour, eur, eur2, lien} from '@/lib/regles';
+import {PHOTOS, CONTROLES, protection, envoiPour, eur, eur2, lien, GARANTIE_MOIS} from '@/lib/regles';
 import {remise} from '@/lib/cote';
 import {proches} from '@/lib/odeur';
 import {senteurDe} from '@/lib/scento';
@@ -150,8 +150,8 @@ export default async function Annonce({params}: {params: Promise<{id: string}>})
               <Link className="btn btn-large" href={m ? `/messages/${a.id}` : `/connexion?retour=/messages/${a.id}`}>Poser une question au vendeur</Link>
             </div>
           ) : null}
-          <div className="protection"><h2>Protection acheteur</h2><p>Votre paiement reste bloqué jusqu'à ce que vous ayez vérifié le parfum. Vous avez <strong>7 jours après la livraison</strong> : s'il n'est pas conforme à l'annonce, vous êtes remboursé.</p></div>
-          <p className="aide">Vendu par <Link className="lien-souligne" href={`/vendeur/${a.vendeur.pseudo}`}>@{a.vendeur.pseudo}</Link>{a.vendeur.note ? <> · <span className="etoiles" aria-hidden="true">★</span> {a.vendeur.note.moyenne.toLocaleString('fr-FR')} ({a.vendeur.note.n} avis)</> : ''}{a.vendeur.fondateur ? ' · vendeur fondateur' : ''} · membre depuis {new Intl.DateTimeFormat('fr-FR', {month: 'long', year: 'numeric'}).format(a.vendeur.creeLe)} · {ventes} annonce{ventes > 1 ? 's' : ''} vérifiée{ventes > 1 ? 's' : ''}{a.mainPropre ? ` · remise en main propre possible à ${a.ville}` : ''}</p>
+          <div className="protection"><h2>Protection acheteur</h2><p>Votre paiement reste bloqué jusqu'à ce que vous ayez vérifié le parfum. Vous avez <strong>7 jours après la livraison</strong> : s'il n'est pas conforme à l'annonce, vous êtes remboursé.</p><p><strong>Garantie Respray : faux = remboursé.</strong> Si le parfum s'avère être une contrefaçon, vous pouvez le signaler jusqu'à {GARANTIE_MOIS} mois après votre achat : si l'équipe le confirme, Respray vous rembourse tout. <Link className="lien-souligne" href="/cgu#garantie">Les conditions</Link></p></div>
+          <p className="aide">Vendu par <Link className="lien-souligne" href={`/vendeur/${a.vendeur.pseudo}`}>@{a.vendeur.pseudo}</Link>{a.vendeur.note ? <> · <span className="etoiles" aria-hidden="true">★</span> {a.vendeur.note.moyenne.toLocaleString('fr-FR')} ({a.vendeur.note.n} avis)</> : ''}{a.vendeur.identite ? ' · identité vérifiée' : ''}{a.vendeur.fondateur ? ' · vendeur fondateur' : ''} · membre depuis {new Intl.DateTimeFormat('fr-FR', {month: 'long', year: 'numeric'}).format(a.vendeur.creeLe)} · {ventes} annonce{ventes > 1 ? 's' : ''} vérifiée{ventes > 1 ? 's' : ''}{a.mainPropre ? ` · remise en main propre possible à ${a.ville}` : ''}</p>
           {a.parfum ? <Odeur senteur={senteur} famille={a.parfum.famille} notes={a.parfum.notes} proches={voisins} liens={liens} /> : null}
         </div>
       </div>

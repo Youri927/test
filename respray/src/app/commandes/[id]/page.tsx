@@ -1,4 +1,8 @@
 import Link from 'next/link';
+import {actualiserIdentite} from '@/lib/identite';
+import {garantieOuverte, demandeDe} from '@/lib/garanties';
+import {signalerFaux} from '@/app/actions/garanties';
+import {finGarantie} from '@/lib/regles';
 import {notFound} from 'next/navigation';
 import {eq} from 'drizzle-orm';
 import {db, schema} from '@/db';
@@ -36,7 +40,10 @@ export default async function CommandePage({params, searchParams}: {params: Prom
   const pseudoVendeur = (await db.query.membres.findFirst({where: eq(schema.membres.id, c.vendeurId)}))?.pseudo;
   const autre = await db.query.membres.findFirst({where: eq(schema.membres.id, vendeur ? c.acheteurId : c.vendeurId)});
   const moiV = vendeur ? await db.query.membres.findFirst({where: eq(schema.membres.id, m.id)}) : null;
+  if (moiV && moiV.identite !== 'verifiee' && moiV.identiteSession) moiV.identite = await actualiserIdentite(moiV.id).catch(() => moiV.identite);
 
+  const garantie = acheteur ? await demandeDe(c.id) : null;
+  const peutGarantie = acheteur ? await garantieOuverte(c) : false;
   const etapes: [string, Date | null][] =
     c.mode === 'relais'
       ? [['Payée', c.payeeLe], ['Déposée au point relais', c.expedieeLe], ['Arrivée au point relais', c.livreeLe], ['Vérifiée par l\'acheteur', c.confirmeeLe], ['Versée au vendeur', c.verseeLe]]
@@ -65,6 +72,13 @@ export default async function CommandePage({params, searchParams}: {params: Prom
       ) : null}
 
       {/* ——— ce que le vendeur fait ——— */}
+      {vendeur && c.statut === 'payee' && moiV?.identite !== 'verifiee' ? (
+        <section className="action-bloc">
+          <h2 className="h2">D&apos;abord : vérifier votre identité</h2>
+          <p>{moiV?.identite === 'en_cours' ? 'Stripe vérifie votre pièce et votre selfie : quelques minutes en général. Vous pourrez ensuite ' : 'Deux minutes, une seule fois : une pièce d\'identité et un selfie, vérifiés par Stripe. C\'est obligatoire pour une première vente, avant de '}{c.mode === 'relais' ? 'obtenir l\'étiquette' : 'remettre le flacon'}.</p>
+          <Link className="btn btn-noir" href={`/compte/identite?retour=${encodeURIComponent(`/commandes/${c.id}`)}`}>{moiV?.identite === 'en_cours' ? 'Voir où ça en est' : moiV?.identite === 'a_refaire' ? 'Recommencer la vérification' : 'Vérifier mon identité'}</Link>
+        </section>
+      ) : null}
       {vendeur && c.statut === 'payee' && c.mode === 'relais' ? (
         <section className="action-bloc">
           <h2 className="h2">À vous : déposer le colis</h2>
@@ -128,6 +142,32 @@ export default async function CommandePage({params, searchParams}: {params: Prom
       ) : null}
       {acheteur && c.statut === 'litige' ? <p className="p-alerte">Problème signalé : « {c.litige?.raison} ». L'argent reste bloqué ; l'équipe compare avec les photos vérifiées de l'annonce et vous répond.</p> : null}
       {['confirmee', 'versee'].includes(c.statut) ? <p className="offre-ok">{acheteur ? 'Commande terminée. Bonne découverte !' : c.statut === 'versee' ? `${eur(c.prix - c.commission)} versés le ${jour.format(c.verseeLe!)}.` : `Commande confirmée : ${eur(c.prix - c.commission)} vous seront versés ${dateVersement()}${m.versementsOk ? '' : ', une fois votre IBAN enregistré'}.`}</p> : null}
+      {/* la garantie Respray : un faux découvert après coup, signalé jusqu'à 6 mois après la confirmation */}
+      {acheteur && (garantie || peutGarantie) ? (
+        <section className="action-bloc" id="garantie">
+          <h2 className="h2">Garantie Respray contre les contrefaçons</h2>
+          {garantie ? (
+            <>
+              <p><strong>{({ouverte: 'Signalement reçu : l\'équipe vous répond sous 48 h.', retour: 'À vous : envoyez-nous le flacon.', recue: 'Flacon reçu : l\'équipe l\'examine.', remboursee: `Contrefaçon reconnue : vous êtes remboursé${garantie.montant ? ` de ${eur(garantie.montant)}` : ''}.`, refusee: 'Demande non acceptée.'} as const)[garantie.statut]}</strong></p>
+              {garantie.reponse ? <p>{garantie.reponse}</p> : null}
+            </>
+          ) : (
+            <>
+              <p>Vous découvrez que ce parfum est un faux ? Signalez-le jusqu&apos;au <strong>{jour.format(finGarantie(c.confirmeeLe!))}</strong>. Si l&apos;équipe le confirme, Respray vous rembourse tout ce que vous avez payé.</p>
+              <details className="offre">
+                <summary>Signaler une contrefaçon</summary>
+                <form action={signalerFaux} className="offre-form">
+                  <input type="hidden" name="id" value={c.id} />
+                  <label htmlFor="garantie-texte">Ce qui vous fait penser que c&apos;est un faux</label>
+                  <textarea id="garantie-texte" name="texte" className="champ" rows={3} minLength={10} maxLength={3000} required placeholder="Tenue, odeur comparée à un testeur en boutique, avis de la marque…" />
+                  <button className="btn btn-noir" type="submit">Envoyer à l&apos;équipe</button>
+                  <p className="aide">Gardez le flacon tel quel : l&apos;équipe vous demandera de l&apos;envoyer (frais d&apos;envoi remboursés) pour le comparer aux photos de l&apos;annonce. <Link className="lien-souligne" href="/cgu#garantie">Les conditions</Link></p>
+                </form>
+              </details>
+            </>
+          )}
+        </section>
+      ) : null}
       {/* l'avis : l'acheteur note le vendeur une fois la commande terminée (une fois par commande) */}
       {acheteur && ['confirmee', 'versee'].includes(c.statut) ? (
         <section className="action-bloc" id="avis">

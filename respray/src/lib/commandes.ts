@@ -71,6 +71,7 @@ export async function enregistrerPaiement(c: Commande, paymentIntentId: string |
   const a = await db.query.annonces.findFirst({where: eq(schema.annonces.id, c.annonceId)});
   const v = await db.query.membres.findFirst({where: eq(schema.membres.id, c.vendeurId)});
   await notifier(c.vendeurId, 'vente', c.mode === 'relais' ? `Vendu : ${a?.parfumNom}, ${eur(net(c))} pour vous. Imprimez l'étiquette et déposez le colis en point relais sous ${DELAI_DEPOT} jours.` : `Vendu : ${a?.parfumNom}, ${eur(net(c))} pour vous, remise en main propre. Convenez du rendez-vous par message.`, `/commandes/${c.id}`);
+  if (v?.identite !== 'verifiee') await notifier(c.vendeurId, 'vente', `Avant d'envoyer ${a?.parfumNom ?? 'le parfum'}, vérifiez votre identité : deux minutes, une seule fois, obligatoire pour toute première vente.`, `/compte/identite?retour=${encodeURIComponent(`/commandes/${c.id}`)}`);
   if (!v?.versementsOk) await notifier(c.vendeurId, 'vente', `Pour recevoir vos ${eur(net(c))}, ajoutez votre IBAN (2 minutes, vérifié par Stripe).`, '/compte/versements');
   await notifier(c.acheteurId, 'achat', `Paiement reçu pour ${a?.parfumNom}. L'argent reste bloqué jusqu'à ce que vous ayez vérifié le parfum.`, `/commandes/${c.id}`);
   await noter(null, 'commande_payee', ref(c), `commande ${c.id} payée : ${a?.parfumNom}, ${eur(c.total)}`);
@@ -159,6 +160,7 @@ export async function verser(c: Commande) {
   if (c.statut !== 'confirmee' || c.transfertId) return c;
   const v = await db.query.membres.findFirst({where: eq(schema.membres.id, c.vendeurId)});
   if (!v?.stripeCompte || !v.versementsOk) return c; // en attente de son IBAN : versé dès qu'il l'a ajouté
+  if (v.identite !== 'verifiee') return c; // en attente de la vérification de son identité
   const t = await stripe.transfers.create(
     {amount: centimes(net(c)), currency: 'eur', destination: v.stripeCompte, transfer_group: ref(c), ...(c.chargeId ? {source_transaction: c.chargeId} : {}), metadata: {commande: String(c.id)}},
     {idempotencyKey: cle('versement', c.id, c.creeLe)},
