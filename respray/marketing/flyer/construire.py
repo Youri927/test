@@ -51,7 +51,7 @@ def preuves(liste):
 
 recto = f'''<section class="face recto">
   <div class="lumiere"></div>
-  <header>{classe(logo, 'logo')}<span class="onglet">Vendre</span></header>
+  <header>{classe(logo, 'logo')}</header>
   <h1>Il dort dans<br>un placard&nbsp;?<em>Vendez-le.</em></h1>
   <p class="chapo">Entamé, offert, porté deux fois&nbsp;: un parfum vaut encore de l'argent.</p>
   <div class="scene" style="width:{SW}mm;height:{SH:.2f}mm">
@@ -77,7 +77,7 @@ recto = f'''<section class="face recto">
 </section>'''
 
 verso = f'''<section class="face verso">
-  <header>{classe(logo, 'logo')}<span class="onglet">Acheter</span></header>
+  <header>{classe(logo, 'logo')}</header>
   <h1>Le parfum de seconde main, <em>sans le doute.</em></h1>
   <p class="chapo">Des parfums de niche et de créateurs, entamés ou neufs, entre particuliers.</p>
   <div class="eventail" aria-hidden="true">{''.join(f'<img src="{p}" alt="" style="--i:{i}">' for i, p in enumerate(piles))}</div>
