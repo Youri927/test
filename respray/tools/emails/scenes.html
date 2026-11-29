@@ -13,11 +13,11 @@
   * { animation-duration: 2.4s; animation-iteration-count: infinite; animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
   .boite { transform-box: fill-box; transform-origin: center; }
 
-  /* spray : la brume sort de la buse (à gauche du bouton) et part vers la gauche, en cône */
-  .goutte { animation-name: goutte; animation-timing-function: cubic-bezier(.15, .7, .3, 1); opacity: 0; }
-  @keyframes goutte { 0% { opacity: 0; transform: translate(0, 0) scale(.4); } 8% { opacity: 1; } 65% { opacity: .85; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1.35); } }
-  .nuage { animation-name: nuage; animation-timing-function: ease-out; opacity: 0; transform-origin: 360px 56px; }
-  @keyframes nuage { 0% { opacity: 0; transform: scale(.3); } 18% { opacity: .5; } 100% { opacity: 0; transform: translate(-150px, 30px) scale(1.6); } }
+  /* spray : la brume sort de la buse (à gauche du bouton) et part vers la gauche : un nuage fin qui s'ouvre en cône */
+  .bouffee { animation-name: bouffee; animation-timing-function: cubic-bezier(.12, .75, .3, 1); opacity: 0; transform-box: fill-box; transform-origin: 100% 50%; }
+  .jet { animation-name: jet; animation-timing-function: cubic-bezier(.2, .8, .3, 1); opacity: 0; transform-box: fill-box; transform-origin: 100% 50%; }
+  @keyframes jet { 0% { opacity: 0; transform: scaleX(.04) scaleY(.3); } 5% { opacity: .95; } 28% { opacity: .8; transform: scaleX(1) scaleY(1); } 62% { opacity: .25; } 100% { opacity: 0; transform: scaleX(1.12) scaleY(1.15); } }
+  @keyframes bouffee { 0% { opacity: 0; transform: translate(0, 0) scale(.12, .1); } 7% { opacity: .95; } 55% { opacity: .55; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1, 1); } }
   .flacon-appui { animation-name: appui; }
   @keyframes appui { 0%, 100% { transform: translateY(0); } 4% { transform: translateY(2px); } 10% { transform: translateY(0); } }
 
@@ -103,7 +103,8 @@
     <radialGradient id="sol" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
     <radialGradient id="goutte" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fbf8f2" stop-opacity=".95"/><stop offset=".55" stop-color="#e9e4da" stop-opacity=".55"/><stop offset="1" stop-color="#e9e4da" stop-opacity="0"/></radialGradient>
     <radialGradient id="contre-jour" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#f5e6c8" stop-opacity=".16"/><stop offset="1" stop-color="#f5e6c8" stop-opacity="0"/></radialGradient>
-    <radialGradient id="brume" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#f5f2ec" stop-opacity=".3"/><stop offset="1" stop-color="#f5f2ec" stop-opacity="0"/></radialGradient>
+    <linearGradient id="jet" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#fbf8f2" stop-opacity=".9"/><stop offset=".35" stop-color="#f1ebe0" stop-opacity=".45"/><stop offset="1" stop-color="#efe9de" stop-opacity="0"/></linearGradient>
+    <radialGradient id="brume" cx="62%" cy="50%" r="55%"><stop offset="0" stop-color="#fbf8f2" stop-opacity=".62"/><stop offset=".45" stop-color="#efe9de" stop-opacity=".28"/><stop offset="1" stop-color="#efe9de" stop-opacity="0"/></radialGradient>
     <!-- matières -->
     <linearGradient id="laiton" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3d99a"/><stop offset=".45" stop-color="#c99a45"/><stop offset="1" stop-color="#7c5a22"/></linearGradient>
     <linearGradient id="laiton-bord" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1c9"/><stop offset="1" stop-color="#9b7330"/></linearGradient>
@@ -125,6 +126,7 @@
     <linearGradient id="plan" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e2c28"/><stop offset="1" stop-color="#3a3731"/></linearGradient>
     <linearGradient id="reflet" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
     <filter id="flou" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
+    <filter id="flou-brume" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="3.2"/></filter>
     <filter id="flou-leger" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2"/></filter>
     <filter id="ombre-douce" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#000" flood-opacity=".45"/></filter>
     <clipPath id="clip-cadenas"><rect x="204" y="118" width="112" height="96" rx="20"/></clipPath>
@@ -138,9 +140,8 @@
   <g class="s" id="spray">
     <ellipse cx="372" cy="150" rx="120" ry="110" fill="url(#contre-jour)"/>
     <ellipse cx="372" cy="248" rx="80" ry="10" fill="url(#sol)"/>
-    <ellipse class="nuage" cx="320" cy="62" rx="70" ry="30" fill="url(#brume)"/><ellipse class="nuage" cx="300" cy="66" rx="90" ry="34" fill="url(#brume)" style="animation-delay:.35s"/>
     <g class="flacon-appui"><image href="flacon.png" x="306" y="46" width="132" height="202" preserveAspectRatio="xMidYMid meet"/></g>
-    <g class="brume"></g>
+    <g class="brume" filter="url(#flou-brume)"></g>
   </g>
 
   <!-- cadenas en laiton : l'anse en acier se ferme, un reflet passe, la pastille verte apparaît -->
@@ -295,11 +296,15 @@
   // la brume : la buse est à 142 × 21 px dans flacon.png (342 × 523), ici réduit à 202 px de haut ; elle part vers la gauche, en cône
   const B = {x: 306 + (132 - 342 * 202 / 523) / 2 + 142 * 202 / 523, y: 46 + 21 * 202 / 523};
   const brume = document.querySelector('.brume');
-  for (let r = 0; r < 7; r++) for (let j = 0; j <= r; j++) {
-    const g = el('circle', {cx: B.x, cy: B.y, r: (6.5 - r * .55).toFixed(1), fill: 'url(#goutte)', class: 'goutte'}, brume);
-    g.style.setProperty('--dx', `${-(44 + r * 34)}px`);
-    g.style.setProperty('--dy', `${((j - r / 2) * (7 + r * 3.6) + r * 2.5).toFixed(1)}px`); // un cône presque horizontal, comme un vrai jet
-    g.style.animationDelay = `${(r * .07 + j * .035).toFixed(2)}s`;
+  // le jet : un cône fin collé à la buse, qui s'ouvre vers la gauche
+  el('path', {d: `M${B.x} ${B.y - 2}L${B.x - 190} ${B.y - 34}Q${B.x - 226} ${B.y + 2} ${B.x - 190} ${B.y + 40}L${B.x} ${B.y + 2}Z`, fill: 'url(#jet)', class: 'jet'}, brume);
+  // 9 bouffées décalées dans le temps : chacune naît à la buse, part vers la gauche en s'élargissant, et s'estompe
+  for (let i = 0; i < 9; i++) {
+    const loin = 150 + (i % 3) * 30;
+    const e = el('ellipse', {cx: B.x - 44 - (i % 3) * 8, cy: B.y + 2, rx: 46 + (i % 3) * 8, ry: 15 + (i % 2) * 5, fill: 'url(#brume)', class: 'bouffee'}, brume);
+    e.style.setProperty('--dx', `${-loin}px`);
+    e.style.setProperty('--dy', `${((i % 3) - 1) * 9 + 6}px`);
+    e.style.animationDelay = `${(i * .085).toFixed(3)}s`;
   }
   // les pièces : une pile de trois, la dernière tombe de face
   const pieces = document.querySelector('.pieces');
