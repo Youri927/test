@@ -1,32 +1,63 @@
 @font-face { font-family: Inter; src: url("../../public/fonts/inter-400-700.woff2") format("woff2"); font-weight: 400 700; }
-:root { --pw: 105mm; --ph: 148mm; --fp: 0mm; --fond: #f6f4ef; --encre: #1d1d1f; --gris: #6e6e73; --accent: #1d5c63; --nuit: #1b1a18; --creme: #f2efe9; --gris-nuit: #a7a29a; --orange: #8fcbd1; }
+/* Une face : 105 × 148 mm (A6) ; --fp = fond perdu pour l'imprimeur ; le texte reste à 7 mm du bord fini.
+   Recto graphite (le flacon, son jet), verso clair (l'éventail de flacons). Pétrole en touche, comme sur le site. */
+:root { --pw: 105mm; --ph: 148mm; --fp: 0mm;
+  --nuit: #1b1a18; --nuit-2: #2a2824; --creme: #f5f2ec; --gris-nuit: #a7a29a;
+  --clair: #f4f2ee; --encre: #1d1d1f; --gris: #6e6e73; --petrole: #1d5c63; --petrole-clair: #8fcbd1; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { font-family: Inter, -apple-system, "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; }
-/* une face : 105 × 148 mm (A6) ; --fp = fond perdu pour l'imprimeur ; le texte reste à 7 mm du bord fini */
-.face { width: var(--pw); height: var(--ph); padding: calc(var(--fp) + 7mm); position: relative; overflow: hidden; break-after: page; display: flex; flex-direction: column; }
-.recto { background: var(--fond); color: var(--encre); }
-.verso { background: var(--nuit); color: var(--creme); }
-.logo { height: 6.2mm; width: auto; color: currentColor; flex: none; align-self: flex-start; }
-.symbole { position: absolute; color: currentColor; opacity: .055; width: 92mm; right: -24mm; top: 24mm; }
-.verso .symbole { opacity: .07; }
-.sur { font-size: 2.35mm; font-weight: 600; letter-spacing: .32mm; text-transform: uppercase; color: var(--accent); margin-top: 12mm; }
-.verso .sur { color: var(--orange); }
-h1 { font-size: 8.2mm; line-height: 1.05; letter-spacing: -.24mm; font-weight: 700; margin-top: 2.6mm; }
-h1 em { font-style: normal; color: var(--accent); }
-.verso h1 em { color: var(--orange); }
-.chapo { font-size: 3.3mm; line-height: 1.42; color: var(--gris); margin-top: 3.4mm; max-width: 78mm; }
-.verso .chapo { color: var(--gris-nuit); }
-ul { list-style: none; margin-top: 5mm; display: grid; gap: 2.3mm; }
-li { display: flex; gap: 2.4mm; font-size: 3mm; line-height: 1.38; }
-li b { flex: none; width: 4.2mm; height: 4.2mm; border-radius: 50%; background: var(--encre); color: var(--fond); display: grid; place-items: center; font-size: 2.3mm; }
-.verso li b { background: var(--creme); color: var(--nuit); }
-li strong { font-weight: 600; }
-.pied { margin-top: auto; display: flex; align-items: flex-end; gap: 4.5mm; }
-.qr { flex: none; width: 25mm; height: 25mm; background: #fff; border-radius: 2.6mm; padding: 2.3mm; box-shadow: 0 0 0 .25mm rgba(0, 0, 0, .08); }
-.qr svg { width: 100%; height: 100%; display: block; }
-.appel { font-size: 3.2mm; line-height: 1.32; font-weight: 600; padding-bottom: 1mm; }
-.appel small { display: block; font-weight: 400; color: var(--gris); margin-top: 1.2mm; font-size: 2.6mm; }
-.verso .appel small { color: var(--gris-nuit); }
-.url { display: block; font-size: 4.2mm; font-weight: 700; letter-spacing: -.08mm; margin-top: 1.8mm; }
-.legal { position: absolute; left: calc(var(--fp) + 7mm); bottom: calc(var(--fp) + 2.6mm); font-size: 1.75mm; color: var(--gris); opacity: .8; }
-.verso .legal { color: var(--gris-nuit); }
+.face { width: var(--pw); height: var(--ph); padding: calc(var(--fp) + 7mm); position: relative; overflow: hidden; break-after: page; display: flex; flex-direction: column; isolation: isolate; }
+header { display: flex; align-items: center; justify-content: space-between; }
+.logo { height: 6mm; width: auto; color: currentColor; }
+.onglet { font-size: 2.3mm; font-weight: 700; letter-spacing: .3mm; text-transform: uppercase; padding: 1.3mm 2.6mm; border-radius: 9mm; }
+h1 { font-weight: 700; letter-spacing: -.28mm; line-height: 1.02; }
+h1 em { font-style: normal; display: block; }
+.chapo { font-size: 3.05mm; line-height: 1.45; margin-top: 2.6mm; }
+.ico { width: 4.4mm; height: 4.4mm; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.preuves { list-style: none; display: grid; gap: 2.4mm; }
+.preuves li { display: flex; align-items: flex-start; gap: 2.2mm; font-size: 2.55mm; line-height: 1.32; }
+.preuves strong { display: block; font-size: 2.75mm; }
+.carte-qr { margin-top: auto; display: flex; align-items: center; gap: 3.6mm; padding: 3mm; border-radius: 4.5mm; position: relative; z-index: 2; }
+.carte-qr .qr { flex: none; width: 21mm; height: 21mm; padding: 1.4mm; border-radius: 2.6mm; background: #fff; }
+.carte-qr .qr svg { display: block; width: 100%; height: 100%; }
+.carte-qr p { display: grid; gap: .9mm; font-size: 2.55mm; line-height: 1.35; }
+.carte-qr strong { font-size: 3.4mm; letter-spacing: -.05mm; line-height: 1.2; }
+.carte-qr b { font-size: 3.2mm; letter-spacing: -.04mm; margin-top: .6mm; }
+
+/* ——— recto : graphite, lumière de studio, le flacon et son jet ——— */
+.recto { background: var(--nuit); color: var(--creme); }
+.recto .lumiere { position: absolute; inset: 0; z-index: -1;
+  background: radial-gradient(70mm 62mm at 72% 52%, #45413a 0%, #2c2a25 45%, transparent 75%), radial-gradient(120mm 90mm at 20% 0%, #262420 0%, transparent 70%), var(--nuit); }
+.recto .onglet { background: rgba(143, 203, 209, .14); color: var(--petrole-clair); }
+.recto h1 { font-size: 10.4mm; margin-top: 11mm; }
+.recto h1 em { color: var(--petrole-clair); }
+.recto .chapo { color: var(--gris-nuit); max-width: 58mm; }
+.recto .scene { position: absolute; right: calc(var(--fp) + 9mm); top: calc(var(--fp) + 71mm); z-index: 0; }
+.recto .flacon { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 6mm 6mm rgba(0, 0, 0, .55)); }
+.recto .scene::after { content: ""; position: absolute; left: 6mm; right: 6mm; bottom: -2.4mm; height: 5mm; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,.6), transparent); z-index: -1; }
+.recto .jet { position: absolute; width: 46mm; height: 18mm; overflow: visible; }
+.recto .preuves { margin-top: 13mm; max-width: 46mm; }
+.recto .preuves .ico { color: var(--petrole-clair); }
+.recto .preuves span { color: var(--gris-nuit); }
+.recto .preuves strong { color: var(--creme); }
+.recto .carte-qr { background: rgba(245, 242, 236, .08); box-shadow: inset 0 0 0 .25mm rgba(245, 242, 236, .14); -webkit-backdrop-filter: blur(3mm); backdrop-filter: blur(3mm); }
+.recto .carte-qr span { color: var(--gris-nuit); }
+
+/* ——— verso : clair, l'éventail de flacons ——— */
+.verso { background: var(--clair); color: var(--encre); }
+.verso .onglet { background: #e3eff0; color: var(--petrole); }
+.verso h1 { font-size: 8.1mm; margin-top: 9mm; }
+.verso h1 em { display: inline; }
+.verso h1 em { color: var(--petrole); }
+.verso .chapo { color: var(--gris); max-width: 78mm; }
+.eventail { position: relative; height: 41mm; margin-top: 8mm; }
+.eventail img { position: absolute; bottom: 0; left: 50%; width: 24mm; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 3.2mm; background: #fff;
+  box-shadow: 0 5mm 8mm -4mm rgba(0, 0, 0, .35), 0 0 0 .2mm rgba(0, 0, 0, .05);
+  transform-origin: 50% 120%; transform: translateX(calc(-50% + (var(--i) - 1) * 20mm)) rotate(calc((var(--i) - 1) * 9deg)); }
+.eventail img:nth-child(2) { z-index: 1; bottom: 4mm; width: 27mm; }
+.verso .preuves { grid-template-columns: repeat(3, 1fr); gap: 2.6mm; margin-top: 4mm; margin-bottom: 4mm; }
+.verso .preuves li { flex-direction: column; gap: 1.2mm; font-size: 2.35mm; color: var(--gris); }
+.verso .preuves strong { color: var(--encre); font-size: 2.55mm; }
+.verso .preuves .ico { color: var(--petrole); width: 5mm; height: 5mm; }
+.verso .carte-qr { background: var(--nuit); color: var(--creme); }
+.verso .carte-qr span { color: var(--gris-nuit); }
