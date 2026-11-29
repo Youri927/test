@@ -226,7 +226,9 @@ const REGLES: [RegExp, string, string, Ton, string][] = [
   [/^Votre colis est arrivé/, 'Votre colis vous attend', 'À vérifier', 'action', 'relais'],
   [/^Le colis de la commande \d+ est arrivé/, 'Le colis est arrivé chez l\'acheteur', 'Livré', 'info', 'relais'],
   [/versés pour la commande/, 'Vous avez été payé', 'Versement envoyé', 'ok', 'euro'],
+  [/^Commande \d+ confirmée/, 'Vente confirmée', 'Confirmée', 'ok', 'euro'],
   [/annulée/, 'Commande annulée', 'Annulée', 'alerte', 'croix'],
+  [/^Un avis a été signalé/, 'Un avis a été signalé', 'Équipe', 'action', 'etoile'],
   [/^Litige de la commande \d+ : vous êtes remboursé/, 'Vous êtes remboursé', 'Remboursé', 'ok', 'retour'],
   [/^Litige de la commande \d+ : l'acheteur est remboursé/, 'Litige : l\'acheteur est remboursé', 'Litige tranché', 'alerte', 'alerte'],
   [/^L'acheteur signale un problème/, 'L\'acheteur signale un problème', 'Litige ouvert', 'alerte', 'alerte'],
@@ -252,6 +254,18 @@ const REGLES: [RegExp, string, string, Ton, string][] = [
   [/^Message de/, 'Vous avez un nouveau message', 'Message', 'info', 'bulle'],
 ];
 const BOUTONS: Record<string, string> = {message: 'Lire et répondre', offre: 'Voir l\'offre', envie: 'Voir l\'annonce', annonce: 'Voir mon annonce'};
+
+/* le libellé du bouton, d'après le type et la page où il mène */
+function boutonPour(type: string, lien: string, texte = '') {
+  if (BOUTONS[type]) return BOUTONS[type];
+  if (lien.includes('#avis')) return 'Laisser un avis';
+  if (lien.startsWith('/compte/versements')) return /IBAN/.test(texte) && !/Vérifiez/.test(texte) ? 'Ajouter mon IBAN' : 'Mes versements';
+  if (lien.startsWith('/vendeur/')) return 'Voir l\'avis';
+  if (lien.startsWith('/equipe')) return 'Ouvrir l\'espace équipe';
+  if (lien.startsWith('/commandes')) return 'Voir ma commande';
+  if (lien.startsWith('/annonces')) return 'Voir l\'annonce';
+  return 'Voir sur Respray';
+}
 
 /* « Message de @lina à propos de X : « … » » : l'intro reste dans le texte, le message devient une bulle */
 function separerMessage(texte: string): {texte: string; citation?: {qui: string; texte: string}} {
@@ -314,7 +328,7 @@ export async function emailActivite(membreId: number, type: string, texte: strin
       icone: r?.[4] ?? 'spray',
       texte: `Bonjour ${m.prenom || m.pseudo},\n\n${separerMessage(texte).texte}`,
       citation: separerMessage(texte).citation,
-      bouton: BOUTONS[type] ?? (lien.startsWith('/commandes') ? 'Voir ma commande' : 'Voir sur Respray'),
+      bouton: boutonPour(type, lien || '', texte),
       lien: lien || '/activite',
       pied: ESSENTIELS.has(type) ? 'Vous recevez cet e-mail parce qu\'il concerne une de vos commandes ou annonces sur Respray.' : 'Vous recevez cet e-mail parce que vous l\'avez demandé sur Respray. Pour ne plus en recevoir : Mon compte, Mes e-mails.',
       ...ctx,
@@ -323,37 +337,67 @@ export async function emailActivite(membreId: number, type: string, texte: strin
 }
 
 /* ——— les aperçus (page équipe /equipe/emails) : chaque e-mail, avec l'exemple de démonstration ——— */
-export function apercus(): {nom: string; sujet: string; contenu: {html: string; texte: string}}[] {
+export function apercus(): {groupe?: string; nom: string; sujet: string; contenu: {html: string; texte: string}}[] {
   const carte = (prix: string): CarteMail => ({photo: '/demo/a101-face.webp', maison: 'Essential Parfums', nom: 'Bois Impérial', details: '100 ml · reste ~85 % · commande 12', prix});
   const acheteur: Partial<Mail> = {carte: carte('94,85 €'), lignes: [['Parfum', '85,00 €'], ['Protection acheteur', '4,95 €'], ['Livraison', '4,90 €'], ['Point relais', 'Tabac Presse du Centre, 75011']], total: ['Payé', '94,85 €'], note: 'Votre argent reste bloqué jusqu\'à ce que vous ayez vérifié le parfum : 7 jours après la livraison. S\'il n\'est pas conforme à l\'annonce, vous êtes remboursé.'};
   const vendeur: Partial<Mail> = {carte: carte('80,75 €'), lignes: [['Parfum', '85,00 €'], ['Commission Respray', '− 4,25 €'], ['Suivi', 'MR48213977']], total: ['Pour vous', '80,75 €'], note: 'Vos 6 photos, vérifiées par l\'équipe, font foi en cas de désaccord : elles prouvent l\'état du flacon avant l\'envoi.'};
   const annonce: Partial<Mail> = {carte: {photo: '/demo/a101-face.webp', maison: 'Essential Parfums', nom: 'Bois Impérial', details: '100 ml · reste ~85 %', prix: '85 €'}};
-  const exemples: [string, string, string, Partial<Mail>][] = [
-    ['Achat payé', 'achat', 'Paiement reçu pour Bois Impérial. L\'argent reste bloqué jusqu\'à ce que vous ayez vérifié le parfum.', {...acheteur, suivi: {etapes: SUIVI_RELAIS, fait: 1}}],
-    ['Vente', 'vente', 'Vendu : Bois Impérial, 80,75 € pour vous. Imprimez l\'étiquette et déposez le colis en point relais sous 5 jours.', {...vendeur, suivi: {etapes: SUIVI_RELAIS, fait: 1}}],
-    ['Colis en route', 'achat', 'Votre colis est parti (suivi MR48213977). Vous serez prévenu à son arrivée au point relais.', {...acheteur, suivi: {etapes: SUIVI_RELAIS, fait: 2}}],
-    ['Colis arrivé', 'achat', 'Votre colis est arrivé chez Tabac Presse du Centre. Vous avez 7 jours pour vérifier le parfum : confirmez, ou signalez un problème.', {...acheteur, suivi: {etapes: SUIVI_RELAIS, fait: 3}}],
-    ['Versement', 'vente', '80,75 € versés pour la commande 12. Ils arrivent sur votre compte bancaire sous quelques jours.', {...vendeur, suivi: {etapes: SUIVI_RELAIS, fait: 5}, note: undefined}],
-    ['Litige ouvert (vendeur)', 'vente', 'L\'acheteur signale un problème sur la commande 12 : Il en reste moins qu\'annoncé. L\'argent reste bloqué ; l\'équipe compare avec vos photos vérifiées et revient vers vous.', {...vendeur, suivi: {etapes: SUIVI_RELAIS, fait: 3}}],
-    ['Remboursement', 'achat', 'Litige de la commande 12 : vous êtes remboursé en entier. La photo du niveau reçue montre environ 30 %, contre 85 % sur la photo vérifiée.', {carte: acheteur.carte, lignes: acheteur.lignes, total: ['Remboursé', '94,85 €']}],
-    ['Annonce en ligne', 'annonce', 'Votre Bois Impérial est vérifié et en ligne.', annonce],
-    ['Annonce refusée', 'annonce', 'Votre Bois Impérial n\'a pas été publié : La photo du dessous ne permet pas de lire le code lot.', annonce],
-    ['Envie arrivée', 'envie', 'Il est arrivé : Bois Impérial (Essential Parfums), 100 ml, 85 €. Vérifié par l\'équipe.', {...annonce, note: 'Vérifiée par l\'équipe avant d\'être en ligne. Votre paiement reste bloqué, et vous avez 7 jours pour vérifier.'}],
-    ['Offre reçue', 'offre', '@lina vous propose 75 € pour votre Bois Impérial (affiché 85 €). Répondez sous 48 heures.', annonce],
-    ['Contre-offre', 'offre', 'Contre-offre du vendeur : Bois Impérial à 80 € (vous proposiez 75 €).', annonce],
-    ['Message', 'message', 'Message de @lina à propos de Bois Impérial : « Bonjour, il tient bien sur la peau ? »', annonce],
+  const lienExemple = (type: string, nom: string, texte: string) =>
+    /avis/i.test(nom) && type === 'achat' ? '/commandes/12#avis' : /IBAN|Versements|Stripe|Virement/.test(nom) ? '/compte/versements' : nom === 'Nouvel avis' ? '/vendeur/lea.parfums#avis-4' : type === 'litige' ? '/equipe/commandes' : type === 'annonce' || type === 'envie' || type === 'offre' ? '/annonces/12' : /commande 12|Commande 12|Paiement reçu|colis|Vendu/i.test(texte) ? '/commandes/12' : '/activite';
+  const fin: Partial<Mail> = {...acheteur, suivi: {etapes: SUIVI_RELAIS, fait: 4}, note: undefined};
+  const sans: Partial<Mail> = {};
+  // [groupe, nom, type, texte de la notification, contexte] : tous les e-mails que le site peut envoyer
+  const exemples: [string, string, string, string, Partial<Mail>][] = [
+    ['Acheteur', 'Paiement reçu', 'achat', 'Paiement reçu pour Bois Impérial. L\'argent reste bloqué jusqu\'à ce que vous ayez vérifié le parfum.', {...acheteur, suivi: {etapes: SUIVI_RELAIS, fait: 1}}],
+    ['Acheteur', 'Paiement refusé', 'achat', 'Votre paiement n\'est pas passé : la banque a refusé la carte. Vous pouvez réessayer avec une autre carte.', annonce],
+    ['Acheteur', 'Colis en route', 'achat', 'Votre colis est parti (suivi MR48213977). Vous serez prévenu à son arrivée au point relais.', {...acheteur, suivi: {etapes: SUIVI_RELAIS, fait: 2}}],
+    ['Acheteur', 'Colis arrivé', 'achat', 'Votre colis est arrivé chez Tabac Presse du Centre. Vous avez 7 jours pour vérifier le parfum : confirmez, ou signalez un problème.', {...acheteur, suivi: {etapes: SUIVI_RELAIS, fait: 3}}],
+    ['Acheteur', 'Demande d\'avis', 'achat', 'Comment s\'est passée votre commande avec @lea.parfums ? Un avis (deux clics) aide les prochains acheteurs, et le vendeur.', fin],
+    ['Acheteur', 'Commande annulée', 'achat', 'Commande 12 annulée : le colis n\'a pas été déposé sous 5 jours. Vous êtes remboursé en entier (sous 5 à 10 jours sur votre carte).', {carte: acheteur.carte, lignes: acheteur.lignes, total: ['Remboursé', '94,85 €']}],
+    ['Acheteur', 'Litige : remboursé', 'achat', 'Litige de la commande 12 : vous êtes remboursé en entier. La photo du niveau reçue montre environ 30 %, contre 85 % sur la photo vérifiée.', {carte: acheteur.carte, lignes: acheteur.lignes, total: ['Remboursé', '94,85 €']}],
+    ['Acheteur', 'Envie arrivée', 'envie', 'Il est arrivé : Bois Impérial (Essential Parfums), 100 ml, 85 €. Vérifié par l\'équipe.', {...annonce, note: 'Vérifiée par l\'équipe avant d\'être en ligne. Votre paiement reste bloqué, et vous avez 7 jours pour vérifier.'}],
+    ['Acheteur', 'Prix pour un favori', 'offre', 'Le Bois Impérial que vous avez en favori est à 78 € pour vous (au lieu de 85 €), pendant 48 heures.', annonce],
+    ['Acheteur', 'Offre acceptée', 'offre', 'Offre acceptée : Bois Impérial à 78 € pour vous, pendant 48 heures.', annonce],
+    ['Acheteur', 'Contre-offre', 'offre', 'Contre-offre du vendeur : Bois Impérial à 80 € (vous proposiez 75 €).', annonce],
+    ['Acheteur', 'Offre déclinée', 'offre', 'Le vendeur a décliné votre offre de 70 € pour Bois Impérial. Le prix affiché reste 85 €.', annonce],
+    ['Vendeur', 'Annonce en ligne', 'annonce', 'Votre Bois Impérial est vérifié et en ligne.', annonce],
+    ['Vendeur', 'Annonce en ligne (mise en avant à régler)', 'annonce', 'Votre Bois Impérial est en ligne. Pour le mettre en avant comme demandé, réglez la mise en avant depuis votre compte.', annonce],
+    ['Vendeur', 'Photo à refaire', 'annonce', 'Une photo est à refaire pour votre Bois Impérial : le dessous du flacon (le code lot doit se lire).', annonce],
+    ['Vendeur', 'Annonce refusée', 'annonce', 'Votre Bois Impérial n\'a pas été publié : La photo du dessous ne permet pas de lire le code lot.', annonce],
+    ['Vendeur', 'Mise en avant active', 'annonce', 'Mise en avant active pour 7 jours.', annonce],
+    ['Vendeur', 'Offre reçue', 'offre', '@lina vous propose 75 € pour votre Bois Impérial (affiché 85 €). Répondez sous 48 heures.', annonce],
+    ['Vendeur', 'Contre-offre acceptée', 'offre', '@lina accepte votre contre-offre : Bois Impérial à 80 €.', annonce],
+    ['Vendeur', 'Contre-offre non retenue', 'offre', '@lina n\'a pas retenu votre contre-offre pour Bois Impérial.', annonce],
+    ['Vendeur', 'Vendu', 'vente', 'Vendu : Bois Impérial, 80,75 € pour vous. Imprimez l\'étiquette et déposez le colis en point relais sous 5 jours.', {...vendeur, suivi: {etapes: SUIVI_RELAIS, fait: 1}}],
+    ['Vendeur', 'Ajouter son IBAN', 'vente', 'Pour recevoir vos 80,75 €, ajoutez votre IBAN (2 minutes, vérifié par Stripe).', sans],
+    ['Vendeur', 'Colis arrivé chez l\'acheteur', 'vente', 'Le colis de la commande 12 est arrivé. L\'acheteur a 7 jours pour vérifier ; ensuite, l\'argent vous est versé.', {...vendeur, suivi: {etapes: SUIVI_RELAIS, fait: 3}}],
+    ['Vendeur', 'Vente confirmée', 'vente', 'Commande 12 confirmée : 80,75 € vous seront versés lundi 7 décembre, avec vos autres ventes de la semaine.', {...vendeur, suivi: {etapes: SUIVI_RELAIS, fait: 4}}],
+    ['Vendeur', 'Versement envoyé', 'vente', '80,75 € versés pour la commande 12. Ils arrivent sur votre compte bancaire sous quelques jours. Vos obligations fiscales : respray.fr/obligations-fiscales', {...vendeur, suivi: {etapes: SUIVI_RELAIS, fait: 5}, note: undefined}],
+    ['Vendeur', 'Nouvel avis', 'vente', 'Nouvel avis de @lina : ★★★★★ « Flacon conforme, très bien emballé. ». Vous pouvez y répondre une fois.', sans],
+    ['Vendeur', 'Commande annulée', 'vente', 'Commande 12 annulée : l\'acheteur a annulé avant l\'envoi. L\'annonce est de nouveau en ligne.', annonce],
+    ['Vendeur', 'Litige ouvert', 'vente', 'L\'acheteur signale un problème sur la commande 12 : Il en reste moins qu\'annoncé. L\'argent reste bloqué ; l\'équipe compare avec vos photos vérifiées et revient vers vous.', {...vendeur, suivi: {etapes: SUIVI_RELAIS, fait: 3}}],
+    ['Vendeur', 'Litige : acheteur remboursé', 'vente', 'Litige de la commande 12 : l\'acheteur est remboursé. La photo du niveau reçue montre environ 30 %, contre 85 % sur la photo vérifiée.', {carte: vendeur.carte}],
+    ['Vendeur', 'Contestation bancaire', 'vente', 'La banque de l\'acheteur conteste le paiement de la commande 12. Le versement est suspendu ; vos photos vérifiées serviront de preuve.', {carte: vendeur.carte}],
+    ['Vendeur', 'Versements prêts', 'vente', 'Vos versements sont prêts : vos ventes confirmées vous sont versées automatiquement chaque lundi.', sans],
+    ['Vendeur', 'Stripe demande une information', 'vente', 'Stripe a besoin d\'informations pour continuer vos versements.', sans],
+    ['Vendeur', 'Virement échoué', 'vente', 'Le virement vers votre banque a échoué (IBAN fermé). Vérifiez votre IBAN dans vos versements.', sans],
+    ['Tous', 'Nouveau message', 'message', 'Message de @lina à propos de Bois Impérial : « Bonjour, il tient bien sur la peau ? »', annonce],
+    ['Équipe', 'Litige à trancher', 'litige', 'Litige sur la commande 12 : Il en reste moins qu\'annoncé', {carte: acheteur.carte}],
+    ['Équipe', 'Contestation à traiter', 'litige', 'Contestation bancaire sur la commande 12 (fraude) : à traiter dans Stripe, avec les photos vérifiées.', {carte: acheteur.carte}],
+    ['Équipe', 'Avis signalé', 'litige', 'Un avis a été signalé (avis 4).', sans],
   ];
-  const liste = exemples.map(([nom, type, texte, ctx]) => {
+  const liste = exemples.map(([groupe, nom, type, texte, ctx]) => {
     const r = REGLES.find(([re]) => re.test(texte));
     return {
+      groupe,
       nom,
       sujet: type === 'envie' ? texte.split(/(?<=[.!?])\s/)[0].replace(/\.$/, '') : r?.[1] ?? '',
-      contenu: modele({titre: r?.[1] ?? 'Du nouveau sur Respray', badge: r?.[2], ton: r?.[3], icone: r?.[4] ?? 'spray', texte: `Bonjour Lina,\n\n${separerMessage(texte).texte}`, citation: separerMessage(texte).citation, bouton: BOUTONS[type] ?? 'Voir ma commande', lien: '/activite', pied: ESSENTIELS.has(type) ? 'Vous recevez cet e-mail parce qu\'il concerne une de vos commandes ou annonces sur Respray.' : 'Vous recevez cet e-mail parce que vous l\'avez demandé sur Respray. Pour ne plus en recevoir : Mon compte, Mes e-mails.', ...ctx}),
+      contenu: modele({titre: r?.[1] ?? 'Du nouveau sur Respray', badge: r?.[2], ton: r?.[3], icone: r?.[4] ?? 'spray', texte: `Bonjour Lina,\n\n${separerMessage(texte).texte}`, citation: separerMessage(texte).citation, bouton: boutonPour(type, lienExemple(type, nom, texte), texte), lien: lienExemple(type, nom, texte), pied: ESSENTIELS.has(type) ? 'Vous recevez cet e-mail parce qu\'il concerne une de vos commandes ou annonces sur Respray.' : 'Vous recevez cet e-mail parce que vous l\'avez demandé sur Respray. Pour ne plus en recevoir : Mon compte, Mes e-mails.', ...ctx}),
     };
   });
   liste.unshift(
-    {nom: 'Bienvenue', sujet: 'Bienvenue sur Respray', contenu: modele({titre: 'Bienvenue, Lina', badge: 'Compte créé', ton: 'ok', icone: 'spray', texte: 'Votre compte Respray est prêt. Votre pseudo : @lina.', points: [['Vendre en six photos', 'L\'équipe vérifie l\'annonce, et vous touchez votre prix moins 5 % de commission.'], ['Acheter, sans le doute', 'Chaque annonce est vérifiée avant d\'être en ligne, et votre paiement reste bloqué.'], ['7 jours pour vérifier', 'Flacon en main : s\'il n\'est pas conforme à l\'annonce, vous êtes remboursé.']], bouton: 'Estimer mon placard', lien: '/placard', note: 'Respray vérifie chaque annonce avant de la publier : c\'est ce qui fait la différence.', pied: 'Vous recevez cet e-mail parce que vous venez de créer un compte sur Respray.'})},
-    {nom: 'Mot de passe oublié', sujet: 'Choisir un nouveau mot de passe', contenu: modele({titre: 'Un nouveau mot de passe', badge: 'Sécurité', ton: 'info', icone: 'cle', texte: 'Bonjour Lina,\n\nVous avez demandé à changer le mot de passe de votre compte Respray. Ce lien est valable une heure, une seule fois.', bouton: 'Choisir un nouveau mot de passe', lien: '/nouveau-mot-de-passe', pied: 'Vous n\'avez rien demandé ? Ignorez cet e-mail : votre mot de passe ne change pas.'})},
+    {groupe: 'Compte', nom: 'Bienvenue', sujet: 'Bienvenue sur Respray', contenu: modele({titre: 'Bienvenue, Lina', badge: 'Compte créé', ton: 'ok', icone: 'spray', texte: 'Votre compte Respray est prêt. Votre pseudo : @lina.', points: [['Vendre en six photos', 'L\'équipe vérifie l\'annonce, et vous touchez votre prix moins 5 % de commission.'], ['Acheter, sans le doute', 'Chaque annonce est vérifiée avant d\'être en ligne, et votre paiement reste bloqué.'], ['7 jours pour vérifier', 'Flacon en main : s\'il n\'est pas conforme à l\'annonce, vous êtes remboursé.']], bouton: 'Estimer mon placard', lien: '/placard', note: 'Respray vérifie chaque annonce avant de la publier : c\'est ce qui fait la différence.', pied: 'Vous recevez cet e-mail parce que vous venez de créer un compte sur Respray.'})},
+    {groupe: 'Compte', nom: 'Mot de passe oublié', sujet: 'Choisir un nouveau mot de passe', contenu: modele({titre: 'Un nouveau mot de passe', badge: 'Sécurité', ton: 'info', icone: 'cle', texte: 'Bonjour Lina,\n\nVous avez demandé à changer le mot de passe de votre compte Respray. Ce lien est valable une heure, une seule fois.', bouton: 'Choisir un nouveau mot de passe', lien: '/nouveau-mot-de-passe', pied: 'Vous n\'avez rien demandé ? Ignorez cet e-mail : votre mot de passe ne change pas.'})},
   );
   return liste;
 }
