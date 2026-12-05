@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Profil Instagram Respray (maquette)</title>
+<style>
+@font-face { font-family: Inter; src: url("../../public/fonts/inter-400-700.woff2") format("woff2"); font-weight: 400 700; }
+* { box-sizing: border-box; margin: 0; }
+body { background: #e9e9ec; font-family: Inter, -apple-system, Arial, sans-serif; padding: 40px; display: flex; justify-content: center; }
+.tel { width: 430px; background: #fff; border-radius: 44px; overflow: hidden; box-shadow: 0 40px 80px -30px rgba(0,0,0,.35), 0 0 0 10px #111; color: #111; }
+.barre { display: flex; justify-content: space-between; align-items: center; padding: 18px 18px 8px; font-weight: 700; font-size: 20px; }
+.barre small { font-weight: 400; color: #888; font-size: 13px; }
+.tete { display: flex; align-items: center; gap: 22px; padding: 8px 16px 0; }
+.pp { width: 88px; height: 88px; border-radius: 50%; overflow: hidden; flex: none; box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px #d9c08a; }
+.pp img { width: 100%; height: 100%; display: block; }
+.chiffres { display: flex; flex: 1; justify-content: space-around; text-align: center; font-size: 13px; }
+.chiffres b { display: block; font-size: 17px; }
+.bio { padding: 12px 16px 0; font-size: 13.5px; line-height: 1.38; }
+.bio .nom { font-weight: 700; }
+.bio .cat { color: #888; }
+.bio a { color: #00376b; font-weight: 600; text-decoration: none; }
+.boutons { display: flex; gap: 6px; padding: 12px 16px 0; }
+.boutons span { flex: 1; text-align: center; padding: 8px; border-radius: 9px; background: #efefef; font-weight: 600; font-size: 13.5px; }
+.boutons span.bleu { background: #0095f6; color: #fff; }
+.alaune { display: flex; gap: 14px; padding: 16px 16px 12px; overflow: hidden; }
+.alaune div { width: 66px; text-align: center; font-size: 11.5px; flex: none; }
+.alaune img { width: 62px; height: 62px; border-radius: 50%; display: block; margin: 0 auto 5px; box-shadow: 0 0 0 1px #ddd, 0 0 0 4px #fff, 0 0 0 5px #ddd; }
+.onglets { display: flex; border-top: 1px solid #eee; }
+.onglets span { flex: 1; text-align: center; padding: 10px; font-size: 12px; font-weight: 600; color: #aaa; }
+.onglets span:first-child { color: #111; border-bottom: 1.5px solid #111; }
+.grille { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; }
+.grille img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; display: block; }
+</style></head><body>
+<div class="tel">
+  <div class="barre"><span>respray.fr ⌄</span><small>maquette</small></div>
+  <div class="tete">
+    <div class="pp"><img src="photo-profil.png" alt=""></div>
+    <div class="chiffres"><div><b>9</b>publications</div><div><b>—</b>followers</div><div><b>—</b>suivi(e)s</div></div>
+  </div>
+  <div class="bio">
+    <p class="nom">Respray · Parfum de seconde main</p>
+    <p class="cat">Site de shopping</p>
+    <p>Parfum de seconde main, sans le doute.<br>✓ Annonces vérifiées · 7 jours pour vérifier<br>Faux = remboursé jusqu'à 6 mois<br>↓ Vends ou trouve ton parfum</p>
+    <p><a>🔗 respray.fr</a></p>
+  </div>
+  <div class="boutons"><span class="bleu">Suivre</span><span>Message</span><span>Voir le site</span></div>
+  <div class="alaune">
+    <div><img src="couv-comment.png" alt="">Comment</div><div><img src="couv-vendre.png" alt="">Vendre</div><div><img src="couv-garantie.png" alt="">Garantie</div><div><img src="couv-guides.png" alt="">Guides</div><div><img src="couv-avis.png" alt="">Avis</div>
+  </div>
+  <div class="onglets"><span>Publications</span><span>Reels</span><span>Identifié</span></div>
+  <div class="grille">
+    <img src="../ads/respray-garantie-feed.png" alt=""><img src="post-code-lot.png" alt=""><img src="post-premiere-annonce.png" alt="">
+    <img src="../ads/respray-vendre-feed.png" alt=""><img src="post-6-photos.png" alt=""><img src="../ads/respray-jours-feed.png" alt="">
+    <img src="post-fondateurs.png" alt=""><img src="../ads/respray-confiance-feed.png" alt=""><img src="post-lancement.png" alt="">
+  </div>
+</div>
+</body></html>
