@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import {and, eq, ilike, or, lte, desc, asc, sql, inArray} from 'drizzle-orm';
+import {and, eq, lte, desc, asc, sql, inArray} from 'drizzle-orm';
 import {db, schema} from '@/db';
 import {completer} from '@/lib/annonces';
 import {moi} from '@/lib/auth';
@@ -8,6 +8,7 @@ import {FormEnvie} from '@/components/Envie';
 import {tousLesParfums, lienParfum} from '@/lib/catalogue';
 import {demande} from '@/lib/marche';
 import {normal} from '@/lib/regles';
+import {trouve} from '@/lib/alertes';
 
 export const metadata = {
   title: 'Parfums d\'occasion : toutes les annonces vérifiées',
@@ -22,9 +23,9 @@ type Q = {q?: string; maison?: string; genre?: string; etat?: string; prix?: str
 export default async function Parfums({searchParams}: {searchParams: Promise<Q>}) {
   const f = await searchParams;
   const m = await moi();
-  const conds = [eq(schema.annonces.statut, 'publiee')];
+  const enLigne = eq(schema.annonces.statut, 'publiee');
+  const conds = [enLigne];
   const q = (f.q || '').trim();
-  if (q) conds.push(or(ilike(schema.annonces.parfumNom, `%${q}%`), ilike(schema.annonces.maisonNom, `%${q}%`))!);
   if (f.maison) conds.push(eq(schema.annonces.maisonNom, f.maison));
   if (f.genre) conds.push(sql`${schema.annonces.details}->>'genre' = ${f.genre}`);
   if (f.etat === 'neuf' || f.etat === 'entame') conds.push(eq(schema.annonces.etat, f.etat));
@@ -32,11 +33,17 @@ export default async function Parfums({searchParams}: {searchParams: Promise<Q>}
   if (pmax > 0) conds.push(lte(schema.annonces.prix, pmax));
   const enAvant = sql<number>`case when ${schema.annonces.avantJusqua} > now() then 1 else 0 end`;
   const ordre = f.tri === 'prix' ? [asc(schema.annonces.prix)] : f.tri === 'ml' ? [asc(sql`${schema.annonces.prix} / greatest(${schema.annonces.ml} * ${schema.annonces.niveau} / 100.0, 1)`)] : [desc(enAvant), desc(schema.annonces.publieeLe)];
-  const liste = await completer(await db.select().from(schema.annonces).where(and(...conds)).orderBy(...ordre).limit(120));
+  // le texte cherché est comparé à la marque et au nom de chaque annonce en ligne (sans accents, mot à mot) : il y en a
+  // peu, et une recherche « Tresor » ou « Lancôme Trésor » doit retrouver le Trésor de Lancôme
+  const brutes = await db.select().from(schema.annonces).where(and(...conds)).orderBy(...ordre).limit(q ? 5000 : 120);
+  const liste = await completer((q ? brutes.filter((a) => trouve(q, a)) : brutes).slice(0, 120));
+  // rien avec les filtres, mais des annonces sans eux : on le dit, au lieu de « personne ne le vend »
+  const filtres = !!(f.maison || f.genre || f.etat || pmax > 0);
+  const sansFiltres = q && !liste.length && filtres ? (await db.select({parfumNom: schema.annonces.parfumNom, maisonNom: schema.annonces.maisonNom, conc: schema.annonces.conc}).from(schema.annonces).where(enLigne)).filter((a) => trouve(q, a)).length : 0;
   const maisons = await db.selectDistinct({nom: schema.annonces.maisonNom}).from(schema.annonces).where(eq(schema.annonces.statut, 'publiee')).orderBy(asc(schema.annonces.maisonNom));
   const favs = m && liste.length ? new Set((await db.select().from(schema.favoris).where(and(eq(schema.favoris.membreId, m.id), inArray(schema.favoris.annonceId, liste.map((a) => a.id))))).map((x) => x.annonceId)) : new Set<number>();
   // rien trouvé : les parfums du catalogue qui correspondent, combien de personnes les attendent, et « préviens-moi »
-  const cherche = q && !liste.length ? (await tousLesParfums()).filter(({p, maison}) => normal(`${maison} ${p.nom}`).includes(normal(q)) || normal(p.nom).includes(normal(q))).slice(0, 6) : [];
+  const cherche = q && !liste.length && !sansFiltres ? (await tousLesParfums()).filter(({p, maison}) => trouve(q, {parfumNom: p.nom, maisonNom: maison, conc: p.conc})).slice(0, 6) : [];
   const dem = cherche.length ? await demande(cherche.map((x) => x.p.id)) : {};
   const mesEnvies = m ? (await db.select().from(schema.envies).where(eq(schema.envies.membreId, m.id))) : [];
   const retourIci = `/parfums?q=${encodeURIComponent(q)}`;
@@ -62,6 +69,12 @@ export default async function Parfums({searchParams}: {searchParams: Promise<Q>}
       {f.maison || f.genre || f.etat || f.prix || q ? <p className="aide"><Link className="lien-souligne" href="/parfums">Effacer les filtres</Link>{f.maison ? <> · <Link className="lien-souligne" href={filtre('maison', '')}>sans « {f.maison} »</Link></> : null}</p> : null}
       {liste.length ? (
         <div className="grille resultats">{liste.map((a) => <Carte key={a.id} a={a} favori={favs.has(a.id)} connecte={!!m} />)}</div>
+      ) : sansFiltres ? (
+        <div className="bientot">
+          <h3>Rien avec ces filtres.</h3>
+          <p className="aide">{sansFiltres} annonce{sansFiltres > 1 ? 's correspondent' : ' correspond'} à « {q} » quand on retire vos filtres (budget, maison, état ou genre).</p>
+          <Link className="btn btn-noir" href={`/parfums?q=${encodeURIComponent(q)}`}>Voir sans les filtres</Link>
+        </div>
       ) : q ? (
         <div className="vide-demande">
           <h2 className="h2">Personne ne le vend encore.</h2>

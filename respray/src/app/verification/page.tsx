@@ -6,7 +6,7 @@ import {Bouclier} from '@/components/Bouclier';
 
 export const metadata = {
   title: 'Nos chiffres de vérification',
-  description: 'Combien d\'annonces l\'équipe Respray a vérifiées, publiées et refusées ces 30 derniers jours, et pourquoi. Une vérification qui ne refuse rien ne prouve rien.',
+  description: 'Combien d\'annonces l\'équipe Respray a vérifiées, publiées et refusées ces 30 derniers jours, et pourquoi : nos chiffres, publiés sans retouche.',
 };
 export const dynamic = 'force-dynamic';
 
@@ -38,8 +38,8 @@ export default async function Verification() {
         <Bouclier taille={120} />
         <div>
           <p className="surtitre">Transparence</p>
-          <h1 className="titre-page">Une vérification qui ne refuse rien ne prouve rien.</h1>
-          <p className="chapo">Alors voici nos chiffres des 30 derniers jours : ce que l'équipe a publié, ce qu'elle a refusé, et pourquoi. Mis à jour en continu, directement depuis le journal de l'équipe.</p>
+          <h1 className="titre-page">Nos chiffres de vérification, sans retouche.</h1>
+          <p className="chapo">Ce que l'équipe a publié, ce qu'elle a refusé et pourquoi, sur les 30 derniers jours. Mis à jour en continu, directement depuis le journal de l'équipe. Chaque annonce est examinée sur ses 6 photos imposées : code lot, flacon, bague et tige, niveau, et la photo avec le pseudo du vendeur. C'est un contrôle sur photos, complété par vos 7 jours de vérification flacon en main.</p>
         </div>
       </div>
       {decisions ? (

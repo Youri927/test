@@ -114,7 +114,7 @@ export default async function Annonce({params}: {params: Promise<{id: string}>})
           {a.publieeLe ? (
             <div className="verifie-bloc">
               <Bouclier taille={84} />
-              <div><strong>Vérifiée par l'équipe Respray</strong><small>le {jour.format(a.publieeLe)}, avant d'être en ligne. Et vous avez 7 jours, flacon en main, pour vérifier à votre tour.</small></div>
+              <div><strong>Vérifiée par l'équipe Respray</strong><small>le {jour.format(a.publieeLe)}, sur les photos du vendeur, avant d'être en ligne. Et vous avez 7 jours, flacon en main, pour vérifier à votre tour.</small></div>
               <details><summary>Ce qu'on a vérifié</summary><ul className="verifie-liste">{CONTROLES.map((c) => <li key={c}>{c}</li>)}</ul><p className="aide"><Link className="lien-souligne" href="/verification">Nos chiffres : ce qu'on publie, ce qu'on refuse, et pourquoi</Link></p></details>
             </div>
           ) : null}
@@ -150,7 +150,7 @@ export default async function Annonce({params}: {params: Promise<{id: string}>})
               <Link className="btn btn-large" href={m ? `/messages/${a.id}` : `/connexion?retour=/messages/${a.id}`}>Poser une question au vendeur</Link>
             </div>
           ) : null}
-          <div className="protection"><h2>Protection acheteur</h2><p>Votre paiement reste bloqué jusqu'à ce que vous ayez vérifié le parfum. Vous avez <strong>7 jours après la livraison</strong> : s'il n'est pas conforme à l'annonce, vous êtes remboursé.</p><p><strong>Garantie Respray : faux = remboursé.</strong> Si le parfum s'avère être une contrefaçon, vous pouvez le signaler jusqu'à {GARANTIE_MOIS} mois après votre achat : si l'équipe le confirme, Respray vous rembourse tout. <Link className="lien-souligne" href="/cgu#garantie">Les conditions</Link></p></div>
+          <div className="protection"><h2>Protection acheteur</h2><p>Votre paiement reste bloqué jusqu'à ce que vous ayez vérifié le parfum. Vous avez <strong>7 jours après la livraison</strong> : s'il n'est pas conforme à l'annonce, vous êtes remboursé.</p><p><strong>Garantie Respray : faux = remboursé.</strong> Si le parfum s'avère être une contrefaçon, vous pouvez le signaler jusqu'à {GARANTIE_MOIS} mois après la confirmation de votre commande : si l'équipe le confirme, Respray vous rembourse tout. <Link className="lien-souligne" href="/cgu#garantie">Les conditions</Link></p></div>
           <p className="aide">Vendu par <Link className="lien-souligne" href={`/vendeur/${a.vendeur.pseudo}`}>@{a.vendeur.pseudo}</Link>{a.vendeur.note ? <> · <span className="etoiles" aria-hidden="true">★</span> {a.vendeur.note.moyenne.toLocaleString('fr-FR')} ({a.vendeur.note.n} avis)</> : ''}{a.vendeur.identite ? ' · identité vérifiée' : ''}{a.vendeur.fondateur ? ' · vendeur fondateur' : ''} · membre depuis {new Intl.DateTimeFormat('fr-FR', {month: 'long', year: 'numeric'}).format(a.vendeur.creeLe)} · {ventes} annonce{ventes > 1 ? 's' : ''} vérifiée{ventes > 1 ? 's' : ''}{a.mainPropre ? ` · remise en main propre possible à ${a.ville}` : ''}</p>
           {a.parfum ? <Odeur senteur={senteur} famille={a.parfum.famille} notes={a.parfum.notes} proches={voisins} liens={liens} /> : null}
         </div>

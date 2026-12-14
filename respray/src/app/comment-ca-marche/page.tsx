@@ -6,7 +6,7 @@ import {Parcours, Verification, Simulateur} from '@/components/Fonctionnement';
 
 export const metadata = {
   title: 'Comment ça marche',
-  description: 'Vendre et acheter du parfum de seconde main sur Respray : 6 photos, une vérification par l\'équipe, un paiement bloqué et 7 jours pour vérifier. Le vendeur ne paie rien.',
+  description: 'Vendre et acheter du parfum de seconde main sur Respray : 6 photos, une vérification par l\'équipe, un paiement bloqué et 7 jours pour vérifier. Mise en ligne gratuite, 5 % de commission à la vente (0 % pour les vendeurs fondateurs).',
 };
 
 const POURQUOI: Record<string, string> = {
@@ -25,7 +25,7 @@ const FAQ: [string, string][] = [
   ['Un parfum entamé, c\'est hygiénique ?', 'Oui. Le parfum ne touche jamais la peau dans le flacon : il sort par un vaporisateur serti, qu\'on ne peut pas ouvrir sans le casser.'],
   ['Un parfum ancien est-il encore bon ?', 'Un parfum ne se périme pas, il évolue : les notes de tête s\'estompent les premières. Bien rangé, à l\'abri de la lumière et de la chaleur, il se garde des années. Le vendeur dit comment il l\'a rangé, et le code lot donne souvent l\'année de fabrication.'],
   ['Et si quelqu\'un a dilué son parfum ?', 'Un flacon serti ne s\'ouvre pas sans laisser de traces : c\'est pour ça qu\'on demande la bague et la tige en photo. À la réception, vous avez 7 jours pour comparer la couleur, l\'odeur et la tenue. Un parfum dilué, c\'est remboursé en entier, et le vendeur exclu.'],
-  ['Et si je découvre plus tard que c\'est un faux ?', 'C\'est la garantie Respray : jusqu\'à 6 mois après votre achat, vous signalez la contrefaçon depuis votre commande. On vous demande le flacon (frais d\'envoi remboursés), on le compare aux photos vérifiées de l\'annonce, et si c\'est un faux, Respray vous rembourse tout ce que vous avez payé. On se retourne ensuite contre le vendeur.'],
+  ['Et si je découvre plus tard que c\'est un faux ?', 'C\'est la garantie Respray : jusqu\'à 6 mois après la confirmation de votre commande (la fin de vos 7 jours de vérification), vous signalez la contrefaçon depuis votre commande. On vous demande le flacon (frais d\'envoi remboursés), on le compare aux photos vérifiées de l\'annonce, et si c\'est un faux, Respray vous rembourse tout ce que vous avez payé. On se retourne ensuite contre le vendeur.'],
   ['Comment savez-vous qui vend ?', 'Chaque vendeur fait vérifier son identité par Stripe, notre prestataire de paiement (ses informations et une pièce d\'identité), avant d\'envoyer sa première vente et d\'être payé. On peut publier sans, mais pas vendre.'],
   ['Mon flacon n\'est pas transparent : comment montrer le niveau ?', 'Dans une pièce peu éclairée, collez la lampe allumée d\'un téléphone contre le dos du flacon. La lumière traverse le verre et la limite du parfum se voit nettement. Prenez la photo de face, à hauteur du niveau.'],
   ['Pourquoi enlever le bouton spray pour la photo ?', 'Pour voir la tige. Un flacon qui a été ouvert pour être rempli avec autre chose laisse souvent des traces : tige tordue, colle, bague abîmée.'],
@@ -76,8 +76,8 @@ export default function CommentCaMarche() {
         <div className="sept" data-revele data-anime>
           <div className="sept-piste"><span className="sept-rempli" />{Array.from({length: 8}, (_, i) => <span key={i} className="sept-jour" style={st({'--i': i})}><b />J{i}</span>)}</div>
           <div className="sept-cartes">
-            <article><h3><Ico n="check" />Vous confirmez</h3><p>Le vendeur est payé tout de suite.</p></article>
-            <article><h3><Ico n="cadenas" />Vous ne faites rien</h3><p>Au bout de 7 jours, la vente est conclue et le vendeur est payé.</p></article>
+            <article><h3><Ico n="check" />Vous confirmez</h3><p>La vente est conclue : le vendeur est payé le lundi suivant.</p></article>
+            <article><h3><Ico n="cadenas" />Vous ne faites rien</h3><p>Au bout de 7 jours, la vente est conclue, et le vendeur est payé le lundi suivant.</p></article>
             <article><h3><Ico n="retour" />Vous signalez un problème</h3><p>L&apos;argent reste bloqué le temps qu&apos;on regarde.</p></article>
           </div>
         </div>
@@ -94,7 +94,7 @@ export default function CommentCaMarche() {
       </section>
 
       <section className="fn-section env fn-frais">
-        <div data-revele><p className="surtitre">Les frais</p><h2 className="grand-titre">Le vendeur ne paie rien.</h2><p className="chapo">La protection payée par l&apos;acheteur finance ce qui rend la vente sûre : la vérification de chaque annonce par une personne, le paiement bloqué, le service client et les remboursements.</p>
+        <div data-revele><p className="surtitre">Les frais</p><h2 className="grand-titre">Mise en ligne gratuite. 5 % à la vente.</h2><p className="chapo">Le vendeur ne paie rien pour publier : 5 % de commission seulement quand le parfum est vendu, retenus sur le versement, et 0 % à vie pour les vendeurs fondateurs. La protection payée par l&apos;acheteur finance ce qui rend la vente sûre : la vérification de chaque annonce par une personne, le paiement bloqué, le service client et les remboursements. Les ventes conclues sont versées chaque lundi.</p>
           <table className="frais"><tbody>
             <tr><th scope="row">Mettre en ligne</th><td>Gratuit</td></tr><tr><th scope="row">Commission vendeur</th><td>5 % du prix, retenus au versement · 0 % pour les vendeurs fondateurs</td></tr>
             <tr><th scope="row">Protection acheteur</th><td>5 % du prix + 0,70 €</td></tr>

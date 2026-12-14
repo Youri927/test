@@ -58,6 +58,10 @@ export function correspond(e: Pick<Envie, 'parfumId' | 'texte' | 'conc' | 'prixM
   return r.mots.every((m) => nom.some((n) => n.startsWith(m))) && memeVariante(e.conc || r.conc);
 }
 
+/* la recherche du site (page Parfums, barre du haut) : même comparaison que les alertes, sur la marque et le nom
+   (sans accents, mot à mot, dans n'importe quel ordre), et la concentration si la recherche en nomme une */
+export const trouve = (q: string, a: Pick<Annonce, 'parfumNom' | 'maisonNom' | 'conc'>) => correspond({parfumId: null, texte: q, conc: '', prixMax: null}, {parfumId: null, prix: 0, ...a});
+
 /* ——— la demande (visiteur sans compte) ——— */
 
 export type Demande = {email: string; parfumId: number | null; texte: string; ip: string};

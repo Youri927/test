@@ -83,7 +83,7 @@ export default async function Parfum({params}: {params: Promise<{lien: string}>}
         <p className="cote-ligne"><span className="surtitre">La cote</span> {grand.ml} ml jamais ouvert : <strong>{eur(coteNeuf.bas)} à {eur(coteNeuf.haut)}</strong> · entamé, reste 70 % : <strong>{eur(coteEntame!.bas)} à {eur(coteEntame!.haut)}</strong> <span className="cote-neuf">(neuf : {eur(grand.neuf!)}) · <Link className="lien-souligne" href="/cote">la cote de tous les parfums</Link></span></p>
       ) : null}
       {annonces.length ? <div className="grille resultats">{annonces.map((a) => <Carte key={a.id} a={a} />)}</div> : (
-        <div className="bientot"><h3>Aucune annonce de {p.nom} pour l'instant.</h3><p className="aide">{attendent ? `${attendent} personne${attendent > 1 ? 's l\'attendent' : ' l\'attend'} déjà. ` : ''}Laissez-le dans votre liste d'envies : on vous prévient dès qu'une annonce vérifiée arrive, au prix que vous voulez.</p></div>
+        <div className="bientot"><h3>Aucune annonce de {p.nom} pour l'instant.</h3><p className="aide">{attendent ? `${attendent} personne${attendent > 1 ? 's l\'attendent' : ' l\'attend'} déjà. ` : ''}{m ? 'Laissez-le dans votre liste d\'envies : on vous prévient dès qu\'une annonce vérifiée arrive, au prix que vous voulez.' : 'Laissez votre e-mail : on vous écrit une seule fois, dès qu\'une annonce vérifiée arrive.'}</p></div>
       )}
       <div className="envie-bloc"><FormEnvie parfumId={p.id} quoi={`${p.nom}${p.conc ? ` (${p.conc})` : ''}`} retour={ici} connecte={!!m} deja={deja} /></div>
       <Odeur senteur={senteur} famille={p.famille} notes={p.notes} proches={voisins} liens={liens} />
