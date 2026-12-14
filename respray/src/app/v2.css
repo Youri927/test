@@ -1,69 +1,210 @@
-/* ——— La nouvelle direction artistique : « l'actuel, sans le côté IA » ———
-   Même esprit (clair, Apple, le noir pour les actions), mais : une police à nous (Schibsted Grotesk) au lieu d'Inter,
-   presque plus de cartes grises ni de pilules (des filets fins, des coins à peine arrondis), des boutons
-   rectangulaires, les photos plus grandes, et la vérification écrite simplement plutôt qu'en pastille.
+/* ——— La nouvelle direction artistique, à la manière d'apple.com ———
+   La police du système (SF Pro sur iPhone et Mac, Inter ailleurs), de grandes sections pleine largeur, des titres
+   forts sur deux tons, du blanc et du gris #f5f5f7 en alternance, une barre de navigation fine et translucide, des
+   boutons pilules, des coins généreux, des liens « › ». Une seule grammaire pour tout le site.
    Seulement sur <html data-v2> : en aperçu (/apercu), ou pour tous avec DA_V2=1. */
 
 /* hors aperçu : les deux nouveaux éléments de la carte d'annonce restent cachés */
 .carte-neuf, .carte-verif { display: none; }
 
-@font-face { font-family: "Schibsted Grotesk"; src: url(/fonts/schibsted-grotesk.woff2) format("woff2"); font-weight: 400 800; font-style: normal; font-display: swap; }
-
 [data-v2] {
-  --police: "Schibsted Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-  --rayon: 6px;
-  --coin: 14px; /* les blocs */
-  --coin-bouton: 10px;
+  --police: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter", system-ui, "Segoe UI", Roboto, Arial, sans-serif;
+  --gris-section: #f5f5f7;
+  --texte-3: #86868b;
+  --lien: var(--accent);
+  --rayon: 14px;
+  --tuile: 22px;
+  --large: 1068px; /* la largeur du contenu, la même partout */
+  --marge: max(20px, calc((100% - var(--large)) / 2));
 }
+[data-v2] .env { max-width: calc(var(--large) + 40px); padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
+@media (prefers-color-scheme: dark) { :root[data-v2]:not([data-theme="clair"]) { --gris-section: #232220; --texte-3: #8d877e; } }
+:root[data-v2][data-theme="sombre"] { --gris-section: #232220; --texte-3: #8d877e; }
 
-/* ——— la typographie : moins serrée, moins grasse ——— */
-[data-v2] body { font-size: 16px; }
-[data-v2] :is(.titre-page, .grand-titre, .porte h1, .porte h2, .h2, .bientot h3) { font-weight: 600; letter-spacing: -.018em; }
-[data-v2] .porte h1 { letter-spacing: -.022em; line-height: 1.02; }
-[data-v2] .surtitre { text-transform: none; letter-spacing: 0; font-size: 14px; font-weight: 500; color: var(--texte-2); }
+[data-v2] body { font-size: 17px; line-height: 1.47; letter-spacing: -.011em; }
+
+/* ——— la grammaire commune ——— */
+[data-v2] :is(.titre-page, .grand-titre) { font-weight: 600; letter-spacing: -.022em; line-height: 1.07; }
+[data-v2] .titre-page { font-size: clamp(2.1rem, 4.4vw, 3rem); }
+[data-v2] .grand-titre { font-size: clamp(1.9rem, 4vw, 2.8rem); }
+[data-v2] .h2 { font-weight: 600; letter-spacing: -.016em; }
+[data-v2] .chapo { font-size: clamp(1.1rem, 1.8vw, 1.3rem); line-height: 1.4; color: var(--texte-2); }
+[data-v2] .surtitre { text-transform: none; letter-spacing: -.01em; font-size: 15px; font-weight: 600; color: var(--accent); }
 [data-v2] .surtitre::before { display: none; }
 
-/* ——— boutons et champs : rectangulaires ——— */
-[data-v2] .btn { border-radius: var(--coin-bouton); font-weight: 600; }
-[data-v2] .btn-petit { border-radius: 8px; }
-[data-v2] .champ, [data-v2] .cherche-grand { border-radius: var(--coin-bouton); }
-[data-v2] .cherche-grand { border: 1.5px solid var(--texte); box-shadow: none; }
-[data-v2] .porte .cherche-grand { border-color: var(--texte); box-shadow: none; }
-[data-v2] .cherche input { border-radius: var(--coin-bouton); background: var(--fond); box-shadow: inset 0 0 0 1px var(--trait); }
-[data-v2] .cherche input:focus { box-shadow: inset 0 0 0 1.5px var(--texte); outline: none; }
+[data-v2] .btn { min-height: 44px; padding: 11px 22px; border-radius: 980px; font-weight: 500; font-size: 16px; letter-spacing: -.01em; }
+[data-v2] .btn-petit { min-height: 34px; padding: 6px 15px; font-size: 14px; }
+[data-v2] .btn-large { min-height: 54px; font-size: 17px; }
+[data-v2] .champ { min-height: 50px; padding: 12px 16px; border-radius: 12px; font-size: 17px; transition: border-color .2s, box-shadow .2s; }
+[data-v2] .champ:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 18%, transparent); }
+[data-v2] .lien-souligne { color: var(--lien); text-decoration: none; }
+[data-v2] .lien-souligne:hover { text-decoration: underline; }
 
-/* ——— plus de grands aplats gris : des filets fins ——— */
-[data-v2] :is(.bientot, .action-bloc, .tuile, .bloc-recherches-liste li, .recherches-liste li, .placard-liste li, .bloc-recherches-dites, .alerte-form, .envie-form) {
-  background: var(--fond); border-radius: var(--coin); box-shadow: inset 0 0 0 1px var(--trait);
+/* les blocs : des tuiles grises, comme sur apple.com */
+[data-v2] :is(.bientot, .action-bloc, .tuile, .verifie-bloc, .recherches-liste li, .placard-liste li, .bloc-recherches-dites, .alerte-form, .envie-form, .placard-demande) {
+  border-radius: var(--tuile); background: var(--gris-section); box-shadow: none; border: 0;
 }
-[data-v2] .porte { border-radius: var(--coin); }
-[data-v2] .porte-acheter { background: var(--fond); padding-left: 0; }
-[data-v2] .porte-vendre { background: var(--gris-porte); } /* le même gris que le rendu du flacon */
-[data-v2] .verifie-bloc { border-radius: var(--coin); background: var(--fond); }
-[data-v2] .placard-demande { border-radius: var(--coin); }
 
-/* ——— la carte d'annonce : la photo en grand, le prix, le neuf en référence, « vérifiée » écrit ——— */
-[data-v2] .carte-photo { border-radius: var(--rayon); margin-bottom: 12px; }
+/* ——— la barre de navigation : fine, translucide ——— */
+.a-entete { position: sticky; top: 0; z-index: 40; background: color-mix(in srgb, var(--fond) 80%, transparent); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); border-bottom: 1px solid color-mix(in srgb, var(--texte) 9%, transparent); }
+.a-entete-in { display: flex; align-items: center; gap: 20px; max-width: calc(var(--large) + 40px); height: 52px; margin: 0 auto; padding: 0 20px; }
+.a-logo { display: inline-flex; color: var(--texte); }
+.a-logo .logo-svg { height: 21px; width: auto; }
+.a-nav { display: flex; gap: 30px; margin: 0 auto; font-size: 13px; }
+.a-nav a { color: var(--texte); opacity: .8; text-decoration: none; transition: opacity .2s; white-space: nowrap; }
+.a-nav a:hover { opacity: 1; }
+.a-nav b { margin-left: 4px; padding: 0 6px; border-radius: 10px; background: var(--rouge); color: #fff; font-size: 11px; }
+.a-actions { display: flex; align-items: center; gap: 14px; }
+.a-icone { display: inline-flex; color: var(--texte); opacity: .8; }
+.a-icone svg, .a-menu-cherche svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; }
+.a-lien-compte { font-size: 13px; color: var(--texte); opacity: .8; text-decoration: none; }
+.a-vendre { padding: 5px 14px; border-radius: 980px; background: var(--noir); color: var(--sur-noir); font-size: 13px; font-weight: 500; text-decoration: none; white-space: nowrap; }
+.a-menu { display: none; }
+.a-menu > summary { list-style: none; display: grid; gap: 6px; padding: 10px 4px; cursor: pointer; }
+.a-menu > summary::-webkit-details-marker { display: none; }
+.a-menu > summary span { display: block; width: 18px; height: 1.5px; background: var(--texte); border-radius: 1px; transition: transform .3s var(--ease); }
+.a-menu[open] > summary span:first-child { transform: translateY(3.75px) rotate(45deg); }
+.a-menu[open] > summary span:last-child { transform: translateY(-3.75px) rotate(-45deg); }
+.a-menu-panneau { position: fixed; inset: 52px 0 0; z-index: 39; padding: 20px 28px; background: var(--fond); overflow-y: auto; animation: a-menu .35s var(--ease) both; }
+.a-menu-panneau nav { display: grid; gap: 2px; margin-top: 18px; }
+.a-menu-panneau nav a { font-size: 28px; font-weight: 600; letter-spacing: -.02em; color: var(--texte); text-decoration: none; padding: 6px 0; animation: a-lien .45s var(--ease) both; }
+.a-menu-panneau nav a:nth-child(2) { animation-delay: .03s; } .a-menu-panneau nav a:nth-child(3) { animation-delay: .06s; } .a-menu-panneau nav a:nth-child(4) { animation-delay: .09s; }
+.a-menu-panneau nav a:nth-child(5) { animation-delay: .12s; } .a-menu-panneau nav a:nth-child(6) { animation-delay: .15s; } .a-menu-panneau nav a:nth-child(7) { animation-delay: .18s; }
+.a-menu-cherche { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 12px; background: var(--gris-section); color: var(--texte-2); }
+.a-menu-cherche input { flex: 1; min-width: 0; border: 0; background: none; outline: none; font: inherit; font-size: 17px; color: var(--texte); }
+@keyframes a-menu { from { opacity: 0; } }
+@keyframes a-lien { from { opacity: 0; transform: translateY(-8px); } }
+:root:has(.a-menu[open]) { overflow: hidden; }
+
+/* ——— l'accueil ——— */
+.a-accueil { overflow: hidden; }
+.a-accueil h2 { font-size: clamp(2rem, 4.6vw, 3.5rem); font-weight: 600; line-height: 1.07; letter-spacing: -.024em; text-wrap: balance; }
+.a-accueil h2 span, .a-hero h1 span { color: var(--texte-3); }
+.a-sur { font-size: clamp(1rem, 1.6vw, 1.25rem); font-weight: 600; color: var(--accent); letter-spacing: -.01em; }
+.a-sous { font-size: clamp(1.1rem, 1.9vw, 1.4rem); line-height: 1.38; color: var(--texte-2); letter-spacing: -.012em; }
+.a-bouton { display: inline-flex; align-items: center; min-height: 44px; padding: 11px 24px; border-radius: 980px; background: var(--noir); color: var(--sur-noir); font-size: 17px; font-weight: 500; text-decoration: none; transition: transform .25s var(--ease), opacity .2s; }
+.a-bouton:hover { opacity: .86; }
+.a-bouton:active { transform: scale(.97); }
+.a-lien { display: inline-flex; align-items: center; gap: 4px; color: var(--lien); font-size: 17px; text-decoration: none; letter-spacing: -.01em; }
+.a-lien:hover { text-decoration: underline; }
+.a-chevron { font-size: 1.15em; line-height: 1; transition: transform .25s var(--ease); }
+.a-lien:hover .a-chevron { transform: translateX(3px); }
+.a-actions-hero { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px 26px; margin-top: 26px; }
+.a-note { margin-top: 16px; color: var(--texte-2); font-size: 15px; }
+
+.a-hero { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; padding: 56px 20px 0; text-align: center; }
+.a-hero h1 { max-width: 15ch; margin-top: 8px; font-size: clamp(2.7rem, 6.6vw, 4.8rem); font-weight: 600; line-height: 1.02; letter-spacing: -.03em; text-wrap: balance; }
+.a-hero .a-sous { max-width: 36ch; margin-top: 18px; }
+.a-flacons { position: relative; width: min(980px, 100%); height: clamp(300px, 42vw, 480px); margin-top: 40px; }
+.a-flacon { position: absolute; bottom: 0; left: 50%; width: clamp(170px, 26vw, 300px); border-radius: 26px; overflow: hidden; background: var(--fond-photo); box-shadow: 0 30px 60px -30px rgba(0, 0, 0, .3); animation: a-monte 1.2s var(--ease) both; }
+.a-flacon img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; }
+.a-flacon-1 { z-index: 2; translate: -50% 0; width: clamp(200px, 31vw, 360px); }
+.a-flacon-0 { translate: calc(-50% - clamp(150px, 24vw, 290px)) 24px; rotate: -6deg; animation-delay: .15s; }
+.a-flacon-2 { translate: calc(-50% + clamp(150px, 24vw, 290px)) 24px; rotate: 6deg; animation-delay: .25s; }
+@keyframes a-monte { from { opacity: 0; transform: translateY(60px) scale(.96); } }
+
+.a-section { padding: clamp(64px, 9vw, 110px) var(--marge); }
+.a-gris { background: var(--gris-section); }
+.a-tete { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px 30px; margin-bottom: 34px; }
+.a-tete h2 { max-width: 20ch; }
+
+.a-cherche-section { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; }
+.a-cherche { display: flex; align-items: center; gap: 12px; width: min(640px, 100%); margin-top: 28px; padding: 6px 6px 6px 20px; border-radius: 980px; background: var(--gris-section); transition: box-shadow .25s; }
+.a-cherche:focus-within { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent); }
+.a-cherche svg { width: 20px; height: 20px; flex: none; fill: none; stroke: var(--texte-2); stroke-width: 1.7; stroke-linecap: round; }
+.a-cherche input { flex: 1; min-width: 0; height: 48px; border: 0; background: none; outline: none; font: inherit; font-size: 17px; color: var(--texte); }
+.a-cherche button { height: 44px; padding: 0 22px; border: 0; border-radius: 980px; background: var(--noir); color: var(--sur-noir); font: inherit; font-size: 16px; font-weight: 500; cursor: pointer; }
+
+/* les annonces qui défilent : des tuiles blanches sur le gris */
+.a-defile { display: grid; grid-auto-flow: column; grid-auto-columns: 272px; gap: 20px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 0 calc(-1 * max(20px, calc((100vw - var(--large)) / 2))); padding: 6px max(20px, calc((100vw - var(--large)) / 2)) 30px; scroll-padding-inline: max(20px, calc((100vw - var(--large)) / 2)); }
+.a-defile::-webkit-scrollbar { display: none; }
+.a-defile .carte { scroll-snap-align: start; padding: 14px 14px 18px; border-radius: var(--tuile); background: var(--fond); transition: transform .4s var(--ease), box-shadow .4s var(--ease); }
+.a-defile .carte:hover { transform: translateY(-4px); box-shadow: 0 24px 50px -28px rgba(0, 0, 0, .3); }
+
+.a-promesses { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin-top: 44px; }
+.a-promesses article { display: grid; align-content: start; gap: 10px; padding: 34px 30px; border-radius: 28px; background: var(--gris-section); }
+.a-promesses .a-gros { font-size: clamp(2.4rem, 4.4vw, 3.4rem); font-weight: 700; letter-spacing: -.035em; line-height: 1; color: var(--accent); }
+.a-promesses h3 { margin-top: 6px; font-size: 21px; font-weight: 600; letter-spacing: -.015em; }
+.a-promesses p:not(.a-gros) { color: var(--texte-2); font-size: 16px; }
+.a-promesses .a-lien { margin-top: 6px; font-size: 16px; }
+
+.a-vendre-section { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 40px; padding: clamp(56px, 8vw, 96px) var(--marge); background: var(--gris-porte); overflow: hidden; }
+.a-vendre-texte h2 { margin-top: 8px; }
+.a-vendre-texte .a-sous { margin-top: 16px; max-width: 34ch; }
+.a-vendre-texte .a-actions-hero { justify-content: flex-start; }
+.a-vendre-visuel img { display: block; width: min(100%, 420px); height: auto; margin-left: auto; }
+
+.a-recherches { display: grid; border-top: 1px solid var(--trait); }
+.a-recherches li { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; align-items: center; gap: 16px; padding: 18px 0; border-bottom: 1px solid var(--trait); }
+.a-recherches-n { font-size: 30px; font-weight: 700; letter-spacing: -.03em; color: var(--accent); }
+.a-recherches-nom { display: grid; }
+.a-recherches-nom strong { font-size: 19px; font-weight: 600; letter-spacing: -.01em; }
+.a-recherches-nom small { color: var(--texte-2); font-size: 14px; }
+.a-dites { margin-top: 28px; max-width: 640px; }
+[data-v2] .dites-le .champ { border-radius: 980px; padding-left: 20px; }
+
+.a-tuiles { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.a-tuile { display: grid; align-content: start; gap: 10px; min-height: 280px; padding: 40px 36px; border-radius: 28px; background: var(--fond); color: var(--texte); text-decoration: none; transition: transform .4s var(--ease), box-shadow .4s var(--ease); }
+.a-tuile:hover { transform: scale(1.01); box-shadow: 0 30px 60px -36px rgba(0, 0, 0, .3); }
+.a-tuile h3 { font-size: clamp(1.6rem, 3vw, 2.3rem); font-weight: 600; letter-spacing: -.022em; line-height: 1.1; }
+.a-tuile p:not(.a-sur) { color: var(--texte-2); }
+.a-avis { display: grid; justify-items: center; padding-top: 48px; }
+
+/* ——— les cartes d'annonce, partout ——— */
+[data-v2] .carte-photo { border-radius: var(--rayon); margin-bottom: 14px; }
 [data-v2] .carte-photo .etiq-verif { display: none; }
-[data-v2] .etiq { border-radius: 5px; }
-[data-v2] .carte-prix { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; font-size: 18px; font-weight: 700; letter-spacing: -.01em; }
+[data-v2] .etiq { border-radius: 980px; padding: 4px 10px; font-weight: 500; }
+[data-v2] .carte-prix { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 8px; font-size: 19px; font-weight: 600; letter-spacing: -.015em; }
 [data-v2] .carte-remise { display: none; }
-[data-v2] .carte-neuf { display: inline; font-size: 13px; font-weight: 400; color: var(--texte-2); letter-spacing: 0; }
-[data-v2] .carte-nom { font-weight: 600; font-size: 15.5px; margin-top: 2px; }
-[data-v2] .carte-verif { display: block; margin-top: 4px; font-size: 12.5px; font-weight: 500; color: var(--accent); }
-[data-v2] .badge-fondateur { border-radius: 5px; }
-[data-v2] .grille { gap: 34px 18px; }
+[data-v2] .carte-neuf { display: inline; font-size: 13px; font-weight: 400; color: var(--texte-3); letter-spacing: 0; }
+[data-v2] .carte-nom { font-size: 16px; font-weight: 600; letter-spacing: -.01em; }
+[data-v2] .carte-verif { display: block; margin-top: 6px; font-size: 13px; color: var(--accent); }
+[data-v2] .grille { gap: 44px 22px; }
 
-/* ——— les photos : à peine arrondies (accueil, fiche annonce) ——— */
-[data-v2] .pile-photo { border-radius: 8px; }
+/* ——— le catalogue ——— */
+[data-v2] .recherche-filtres select[name="tri"] { flex: 0 1 220px; }
+[data-v2] .recherche-filtres .champ { min-height: 44px; padding-block: 9px; border-radius: 980px; border-color: transparent; background-color: var(--gris-section); font-size: 15px; }
+
+/* ——— la fiche annonce ——— */
 [data-v2] .galerie-reelle img, [data-v2] .galerie-reelle .grande img { border-radius: var(--rayon); }
+[data-v2] .fiche h1 { font-size: clamp(2rem, 3.6vw, 2.8rem); font-weight: 600; letter-spacing: -.024em; line-height: 1.08; }
+[data-v2] .fiche-prix { font-size: clamp(1.8rem, 3vw, 2.3rem); font-weight: 600; letter-spacing: -.022em; }
+[data-v2] .verifie-bloc { padding: 22px 24px; }
 
-/* ——— l'en-tête : un filet, rien de plus ——— */
-[data-v2] .entete-in { min-height: 64px; }
-[data-v2] .nav a:not(.btn) { font-weight: 500; }
+/* ——— le pied de page : petit, gris, rangé ——— */
+[data-v2] .pied { background: var(--gris-section); border-top: 0; }
+[data-v2] .pied-cols > div { font-size: 13px; }
+[data-v2] .pied-titre { color: var(--texte); font-weight: 600; font-size: 13px; }
+[data-v2] .pied-geant { display: none; }
+[data-v2] .pied-phrase { font-size: 15px; font-weight: 600; letter-spacing: -.01em; }
+[data-v2] :is(.pied-bas, .pied-legal) { font-size: 12px; }
 
-@media (max-width: 640px) {
-  [data-v2] .porte-acheter { padding-right: 0; }
-  [data-v2] .grille { gap: 26px 12px; }
-  [data-v2] .carte-prix { font-size: 17px; }
+/* ——— téléphone ——— */
+@media (max-width: 900px) {
+  .a-nav, .a-lien-compte, .a-actions .theme { display: none; }
+  .a-menu { display: block; }
+  .a-entete-in { gap: 12px; }
+  .a-actions { margin-left: auto; gap: 16px; }
+  .a-promesses { grid-template-columns: minmax(0, 1fr); }
+  .a-vendre-section { grid-template-columns: minmax(0, 1fr); text-align: center; }
+  .a-vendre-texte .a-sous { margin-inline: auto; }
+  .a-vendre-texte .a-actions-hero { justify-content: center; }
+  .a-vendre-visuel img { margin: 0 auto; width: min(70%, 320px); }
+  .a-tuiles { grid-template-columns: minmax(0, 1fr); }
 }
+@media (max-width: 640px) {
+  .a-hero { padding-top: 48px; }
+  .a-flacons { height: 290px; margin-top: 32px; }
+  .a-flacon { width: 150px; border-radius: 20px; }
+  .a-flacon-1 { width: 190px; }
+  .a-flacon-0 { translate: calc(-50% - 112px) 22px; }
+  .a-flacon-2 { translate: calc(-50% + 112px) 22px; }
+  .a-defile { grid-auto-columns: 220px; gap: 14px; }
+  .a-promesses article, .a-tuile { padding: 28px 24px; border-radius: 24px; }
+  .a-tuile { min-height: 0; }
+  .a-cherche { padding-left: 16px; }
+  .a-cherche button { padding: 0 16px; }
+  .a-recherches li { grid-template-columns: 40px minmax(0, 1fr) auto; gap: 12px; }
+  [data-v2] .grille { gap: 30px 12px; }
+}
+@media (prefers-reduced-motion: reduce) { .a-flacon, .a-menu-panneau, .a-menu-panneau nav a { animation: none; } }

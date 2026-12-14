@@ -14,6 +14,8 @@ import {Bouclier} from '@/components/Bouclier';
 import {Vaporise, Ico} from '@/components/Visuels';
 import {Direct, Ruban, Anatomie, Reception} from '@/components/Accueil';
 import {BlocTrustpilot} from '@/components/Trustpilot';
+import {styleV2} from '@/lib/style';
+import {AccueilApple} from '@/components/apple/Accueil';
 
 export const dynamic = 'force-dynamic';
 
@@ -54,6 +56,16 @@ export default async function Accueil() {
 
   // les images du haut de l'accueil sont demandées en premier, avant le reste de la page
   for (const src of [...pileSrc, demo('vendre.webp'), demo('vendre-sombre.webp')]) preload(src, {as: 'image', fetchPriority: 'high'});
+
+  // la nouvelle direction artistique (aperçu, ou pour tous avec DA_V2=1)
+  if (await styleV2()) {
+    return (
+      <>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{__html: JSON.stringify(LD).replace(/</g, '\\u003c')}} />
+        <AccueilApple annonces={annonces} favs={favs} connecte={!!m} photos={pileSrc} recherches={recherches.lignes} total={recherches.total} moyenne={moyenne} />
+      </>
+    );
+  }
 
   return (
     <>

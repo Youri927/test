@@ -4,6 +4,7 @@ import './globals.css';
 import './site.css';
 import './v2.css';
 import {styleV2} from '@/lib/style';
+import {EnteteApple} from '@/components/apple/Entete';
 import {Logo, Symbole} from '@/components/Logo';
 import {moi} from '@/lib/auth';
 import {deconnexion} from './actions/compte';
@@ -31,12 +32,14 @@ export const viewport: Viewport = {width: 'device-width', initialScale: 1, viewp
 export default async function Racine({children}: {children: React.ReactNode}) {
   const m = await moi();
   const n = m ? await nonLues(m.id) : 0;
+  const v2 = await styleV2();
   return (
-    <html lang="fr" data-v2={(await styleV2()) ? '' : undefined} suppressHydrationWarning>
+    <html lang="fr" data-v2={v2 ? '' : undefined} suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{__html: SCRIPT_THEME}} /></head>
       <body>
         <Apparitions />
         <Mouvement />
+        {v2 ? <EnteteApple m={m ? {prenom: m.prenom, pseudo: m.pseudo, equipe: m.role === 'equipe'} : null} n={n} /> : (
         <header className="entete">
           <div className="env entete-in">
             <Link className="logo" href="/" aria-label="Respray, accueil">
@@ -61,6 +64,7 @@ export default async function Racine({children}: {children: React.ReactNode}) {
             <BoutonTheme />
           </div>
         </header>
+        )}
         <main id="vue">{children}</main>
         <footer className="pied pied-signature">
           <div className="env pied-in">
