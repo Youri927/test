@@ -628,3 +628,21 @@ a.pied-trustpilot span { color: #00b67a; }
   .bo-reel .bo-pied { display: none; }
   .bo-reel .bo-contenu { padding: 18px 16px 60px; }
 }
+
+/* l'alerte sans compte : le bouton s'ouvre sur place en un petit formulaire (e-mail seul) */
+.alerte-invite { width: 100%; max-width: 520px; }
+.alerte-invite > summary { list-style: none; display: inline-flex; cursor: pointer; }
+.alerte-invite > summary::-webkit-details-marker { display: none; }
+.alerte-invite[open] > summary { display: none; }
+.alerte-form { display: grid; gap: 10px; padding: 16px; border-radius: 18px; background: var(--fond-2); animation: alerte-ouvre .25s ease both; }
+.alerte-quoi { font-size: 14.5px; }
+.alerte-ligne { display: flex; gap: 8px; }
+.alerte-ligne .champ { flex: 1; min-width: 0; }
+.alerte-ok { margin: 0; }
+.alerte-annuler { margin-top: 18px; }
+@keyframes alerte-ouvre { from { opacity: 0; transform: translateY(-4px); } }
+@media (max-width: 520px) {
+  .alerte-ligne { flex-direction: column; }
+  .alerte-ligne .btn { width: 100%; }
+  .alerte-ligne .champ { font-size: 16px; } /* pas de zoom automatique sur iPhone */
+}

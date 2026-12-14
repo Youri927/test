@@ -3,13 +3,14 @@
    une maison ou un parfum proposé. Chaque décision laisse une ligne au journal. */
 import {revalidatePath} from 'next/cache';
 import {redirect} from 'next/navigation';
-import {eq, and, sql} from 'drizzle-orm';
+import {eq, and, sql, inArray, isNotNull} from 'drizzle-orm';
 import {db, schema} from '@/db';
 import {exigerEquipe} from '@/lib/auth';
 import {noter} from '@/lib/journal';
 import {notifier} from '@/lib/activite';
 import {activer} from '@/lib/avant';
-import {eur, normal} from '@/lib/regles';
+import {eur} from '@/lib/regles';
+import {correspond, prevenirAlertes} from '@/lib/alertes';
 import {proprement} from '@/lib/regles';
 
 const id = (f: FormData, k = 'id') => Number(f.get(k));
@@ -20,19 +21,22 @@ async function annonce(n: number) {
   return a;
 }
 
-/* une annonce publiée : chaque personne qui attendait ce parfum (à ce prix, si elle en a fixé un) est prévenue */
+/* une annonce publiée : chaque membre qui attendait ce parfum (à ce prix, si il en a fixé un) est prévenu dans son
+   activité ; chaque alerte sans compte confirmée reçoit son unique e-mail (lib/alertes) */
 async function prevenirEnvies(a: typeof schema.annonces.$inferSelect) {
-  const envies = await db.select().from(schema.envies);
-  const nom = normal(`${a.maisonNom} ${a.parfumNom}`);
-  const vise = envies.filter((x) => x.membreId !== a.vendeurId && (a.parfumId && x.parfumId === a.parfumId || (!x.parfumId && x.texte && nom.includes(normal(x.texte)))) && (!x.prixMax || a.prix <= x.prixMax));
-  for (const m of new Set(vise.map((x) => x.membreId))) await notifier(m, 'envie', `Il est arrivé : ${a.parfumNom} (${a.maisonNom}), ${a.ml} ml, ${eur(a.prix)}. Vérifié par l'équipe.`, `/annonces/${a.id}`);
+  const envies = await db.select().from(schema.envies).where(isNotNull(schema.envies.membreId));
+  const vise = envies.filter((x) => x.membreId !== a.vendeurId && correspond(x, a));
+  for (const m of new Set(vise.map((x) => x.membreId!))) await notifier(m, 'envie', `Il est arrivé : ${a.parfumNom} (${a.maisonNom}), ${a.ml} ml, ${eur(a.prix)}. Vérifié par l'équipe.`, `/annonces/${a.id}`);
+  await prevenirAlertes(a);
 }
 
 export async function publier(f: FormData) {
   const e = await exigerEquipe();
   const a = await annonce(id(f));
   const premiere = !(await db.query.annonces.findFirst({where: and(eq(schema.annonces.vendeurId, a.vendeurId), eq(schema.annonces.statut, 'publiee'))}));
-  await db.update(schema.annonces).set({statut: 'publiee', raison: '', publieeLe: new Date()}).where(eq(schema.annonces.id, a.id));
+  // une seule publication par annonce : un double clic (ou deux membres de l'équipe) ne refait rien, ni crédits, ni alertes
+  const [publiee] = await db.update(schema.annonces).set({statut: 'publiee', raison: '', publieeLe: new Date()}).where(and(eq(schema.annonces.id, a.id), inArray(schema.annonces.statut, ['attente', 'photo']))).returning({id: schema.annonces.id});
+  if (!publiee) redirect('/equipe');
   await noter(e.id, 'annonce_publiee', `annonce:${a.id}`, `a publié l'annonce ${a.parfumNom} (${a.maisonNom})`);
   const v = await db.query.membres.findFirst({where: eq(schema.membres.id, a.vendeurId)});
   if (premiere && v?.parrainId) {

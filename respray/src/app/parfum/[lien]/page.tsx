@@ -85,7 +85,7 @@ export default async function Parfum({params}: {params: Promise<{lien: string}>}
       {annonces.length ? <div className="grille resultats">{annonces.map((a) => <Carte key={a.id} a={a} />)}</div> : (
         <div className="bientot"><h3>Aucune annonce de {p.nom} pour l'instant.</h3><p className="aide">{attendent ? `${attendent} personne${attendent > 1 ? 's l\'attendent' : ' l\'attend'} déjà. ` : ''}Laissez-le dans votre liste d'envies : on vous prévient dès qu'une annonce vérifiée arrive, au prix que vous voulez.</p></div>
       )}
-      <div className="envie-bloc"><FormEnvie parfumId={p.id} retour={ici} connecte={!!m} deja={deja} /></div>
+      <div className="envie-bloc"><FormEnvie parfumId={p.id} quoi={`${p.nom}${p.conc ? ` (${p.conc})` : ''}`} retour={ici} connecte={!!m} deja={deja} /></div>
       <Odeur senteur={senteur} famille={p.famille} notes={p.notes} proches={voisins} liens={liens} />
       <section className="section">
         <h2 className="h2">Vous en avez un ?</h2>

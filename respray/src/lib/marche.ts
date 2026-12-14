@@ -18,7 +18,7 @@ export async function demande(parfumIds?: number[]) {
   const l = await db
     .select({p: schema.envies.parfumId, n: sql<number>`count(*)::int`})
     .from(schema.envies)
-    .where(parfumIds ? inArray(schema.envies.parfumId, parfumIds.length ? parfumIds : [-1]) : isNotNull(schema.envies.parfumId))
+    .where(and(isNotNull(schema.envies.membreId), parfumIds ? inArray(schema.envies.parfumId, parfumIds.length ? parfumIds : [-1]) : isNotNull(schema.envies.parfumId)))
     .groupBy(schema.envies.parfumId);
   return Object.fromEntries(l.map((x) => [x.p!, x.n])) as Record<number, number>;
 }

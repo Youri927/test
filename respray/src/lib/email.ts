@@ -203,19 +203,21 @@ export function modele(m: Mail) {
   return {html, texte: brut};
 }
 
-export async function envoyer({a, nom, cci, sujet, type, membreId, contenu}: {a: string; nom?: string; cci?: string; sujet: string; type: string; membreId?: number | null; contenu: {html: string; texte: string}}) {
+export async function envoyer({a, nom, cci, sujet, type, membreId, contenu}: {a: string; nom?: string; cci?: string; sujet: string; type: string; membreId?: number | null; contenu: {html: string; texte: string}}): Promise<boolean> {
   const t = transport();
   if (!t) {
     await db.insert(schema.emails).values({membreId: membreId ?? null, a, sujet, type, statut: 'simule'});
-    return;
+    return true;
   }
   try {
     await t.sendMail({from: EXPEDITEUR, replyTo: REPONSE, to: nom ? {name: nom, address: a} : a, ...(cci ? {bcc: cci} : {}), subject: sujet, html: contenu.html, text: contenu.texte});
     if (process.env.SMTP_HOST === 'json') console.log('E-MAIL (test) :', JSON.stringify({to: a, subject: sujet, text: contenu.texte}));
     await db.insert(schema.emails).values({membreId: membreId ?? null, a, sujet, type, statut: 'envoye'});
+    return true;
   } catch (err) {
     console.error('E-mail non envoyé :', (err as Error).message);
     await db.insert(schema.emails).values({membreId: membreId ?? null, a, sujet, type, statut: 'echec', erreur: (err as Error).message.slice(0, 300)});
+    return false;
   }
 }
 
@@ -284,7 +286,7 @@ function separerMessage(texte: string): {texte: string; citation?: {qui: string;
 }
 const SUIVI_RELAIS = ['Payée', 'Déposée', 'Arrivée', 'Vérifiée', 'Versée'];
 
-async function contexte(lien: string, membreId: number): Promise<Partial<Mail>> {
+export async function contexte(lien: string, membreId: number): Promise<Partial<Mail>> {
   const cmd = lien.match(/^\/commandes\/(\d+)/);
   const ann = lien.match(/^\/annonces\/(\d+)|^\/messages\/(\d+)/);
   const annonceId = ann ? Number(ann[1] || ann[2]) : null;

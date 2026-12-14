@@ -73,10 +73,10 @@ export default async function Parfums({searchParams}: {searchParams: Promise<Q>}
                 const deja = mesEnvies.some((e) => e.parfumId === p.id);
                 return (
                   <li key={p.id}>
-                    <div><Link className="lien-souligne" href={`/parfum/${lienParfum(maison, p.nom)}`}><strong>{p.nom}</strong></Link><small>{maison}</small>
+                    <div><Link className="lien-souligne" href={`/parfum/${lienParfum(maison, p.nom)}`}><strong>{p.nom}</strong></Link><small>{maison}{p.conc ? ` · ${p.conc}` : ''}</small>
                       <span className="demande-mini">{n ? `${n} personne${n > 1 ? 's le cherchent' : ' le cherche'} déjà` : 'Soyez le premier à le chercher'}</span></div>
                     <div className="demande-actions">
-                      <FormEnvie parfumId={p.id} retour={retourIci} connecte={!!m} deja={deja} libelle="Me prévenir" />
+                      <FormEnvie parfumId={p.id} quoi={`${p.nom} (${maison}${p.conc ? `, ${p.conc}` : ''})`} retour={retourIci} connecte={!!m} deja={deja} libelle="Me prévenir" />
                       <Link className="btn" href={`/vendre`}>Je l'ai : le vendre</Link>
                     </div>
                   </li>

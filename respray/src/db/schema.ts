@@ -180,17 +180,35 @@ export const candidatures = pgTable('candidatures', {
 /* la liste d'envies : un parfum du catalogue (ou un nom écrit, s'il n'y est pas), avec un prix maximum facultatif.
    Quand une annonce qui correspond est publiée, la personne est prévenue. Le nombre d'envies d'un parfum est aussi
    montré aux vendeurs : « 9 personnes l'attendent ». */
+/* la liste d'envies : « préviens-moi quand il arrive ». Deux sortes de lignes dans la même table :
+   - celles d'un membre (membreId) : permanentes, prévenues dans l'activité (et par e-mail selon ses réglages) ;
+   - les alertes sans compte (email) : confirmées par un lien reçu par e-mail, ponctuelles (un seul e-mail, puis
+     l'adresse est effacée), annulables par le même lien. L'adresse n'est jamais affichée ni exposée par le site. */
 export const envies = pgTable(
   'envies',
   {
     id: serial('id').primaryKey(),
-    membreId: integer('membre_id').notNull().references(() => membres.id, {onDelete: 'cascade'}),
+    membreId: integer('membre_id').references(() => membres.id, {onDelete: 'cascade'}),
     parfumId: integer('parfum_id').references(() => parfums.id),
     texte: text('texte').notNull().default(''),
+    // la variante voulue (« Eau de parfum », « Extrait de parfum »…) ; vide : toutes
+    conc: text('conc').notNull().default(''),
     prixMax: real('prix_max'),
+    // ——— alertes sans compte ———
+    email: text('email'),
+    // clé de dédoublonnage : adresse + parfum (ou recherche normalisée) + variante
+    cle: text('cle'),
+    // empreinte SHA-256 du jeton du lien (confirmer, annuler) ; le jeton lui-même n'est jamais stocké
+    jeton: text('jeton'),
+    // empreinte de l'adresse IP de la demande, pour limiter les demandes répétées
+    ipHache: text('ip_hache'),
+    demandeLe: timestamp('demande_le', {withTimezone: true}),
+    confirmeeLe: timestamp('confirmee_le', {withTimezone: true}),
+    envoyeeLe: timestamp('envoyee_le', {withTimezone: true}),
+    annonceId: integer('annonce_id'),
     creeLe: timestamp('cree_le', {withTimezone: true}).notNull().defaultNow(),
   },
-  (t) => [index('envies_parfum').on(t.parfumId), index('envies_membre').on(t.membreId)],
+  (t) => [index('envies_parfum').on(t.parfumId), index('envies_membre').on(t.membreId), uniqueIndex('envies_cle').on(t.cle), uniqueIndex('envies_jeton').on(t.jeton), index('envies_ip').on(t.ipHache, t.creeLe)],
 );
 
 /* le placard : les flacons qu'une personne possède, pour voir ce qu'ils valent et les vendre en un geste */
