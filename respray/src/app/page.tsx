@@ -62,7 +62,7 @@ export default async function Accueil() {
     return (
       <>
         <script type="application/ld+json" dangerouslySetInnerHTML={{__html: JSON.stringify(LD).replace(/</g, '\\u003c')}} />
-        <AccueilApple annonces={annonces} favs={favs} connecte={!!m} photos={pileSrc} recherches={recherches.lignes} total={recherches.total} moyenne={moyenne} />
+        <AccueilApple annonces={annonces} favs={favs} connecte={!!m} photos={pileSrc} recherches={recherches.lignes} total={recherches.total} moyenne={moyenne} chiffres={j.length ? {pub, ref} : null} />
       </>
     );
   }

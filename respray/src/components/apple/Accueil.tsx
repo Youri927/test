@@ -5,13 +5,15 @@ import {Carte} from '@/components/Carte';
 import {BlocTrustpilot} from '@/components/Trustpilot';
 import {DitesLe} from '@/components/Recherches';
 import {demo} from '@/lib/demo';
+import {Anatomie, Reception} from '@/components/Accueil';
 
 /* L'accueil de la nouvelle direction artistique, à la manière d'apple.com : de grandes sections pleine largeur,
    centrées, un titre fort, une phrase, deux actions, et le produit en grand. Les mêmes contenus que l'accueil actuel :
-   acheter, les annonces vérifiées, pourquoi c'est sûr, vendre, ce que les gens cherchent, le placard et la cote. */
+   acheter, les annonces vérifiées, pourquoi c'est sûr, une annonce point par point, le guide de réception, vendre,
+   ce que les gens cherchent, puis le placard, la cote, nos chiffres et les guides. */
 const Fleche = () => <span aria-hidden="true" className="a-chevron">›</span>;
 
-export function AccueilApple({annonces, favs, connecte, photos, recherches, total, moyenne}: {annonces: AnnonceAvecPhotos[]; favs: Set<number>; connecte: boolean; photos: string[]; recherches: Recherche[]; total: number; moyenne: number | null}) {
+export function AccueilApple({annonces, favs, connecte, photos, recherches, total, moyenne, chiffres}: {annonces: AnnonceAvecPhotos[]; favs: Set<number>; connecte: boolean; photos: string[]; recherches: Recherche[]; total: number; moyenne: number | null; chiffres: {pub: number; ref: number} | null}) {
   return (
     <div className="a-accueil">
       {/* 1. le titre, et les flacons */}
@@ -64,7 +66,13 @@ export function AccueilApple({annonces, favs, connecte, photos, recherches, tota
         </div>
       </section>
 
-      {/* 5. vendre */}
+      {/* 5. une annonce, point par point (l'exemple qui avance seul) */}
+      <div className="a-bloc a-gris"><Anatomie /></div>
+
+      {/* 6. le guide de réception, à cocher */}
+      <div className="a-bloc"><Reception /></div>
+
+      {/* 7. vendre */}
       <section className="a-vendre-section">
         <div className="a-vendre-texte" data-revele>
           <p className="a-sur">Vendre</p>
@@ -75,7 +83,7 @@ export function AccueilApple({annonces, favs, connecte, photos, recherches, tota
         <div className="a-vendre-visuel" aria-hidden="true"><img src={demo('vendre.webp')} alt="" width={600} height={800} loading="lazy" /></div>
       </section>
 
-      {/* 6. le marché inversé */}
+      {/* 8. le marché inversé */}
       <section className="a-section">
         <div className="a-tete" data-revele>
           <h2>Ce que les gens cherchent. <span>{total ? `${total} personne${total > 1 ? 's attendent' : ' attend'} un parfum.` : 'Dites-nous le vôtre.'}</span></h2>
@@ -91,11 +99,14 @@ export function AccueilApple({annonces, favs, connecte, photos, recherches, tota
         <div className="a-dites" data-revele><DitesLe id="a-dites" /></div>
       </section>
 
-      {/* 7. le placard et la cote */}
+      {/* 9. le placard, la cote, nos chiffres, les guides */}
       <section className="a-section a-gris">
+        <h2 className="a-centre a-tuiles-titre" data-revele>Tout pour bien acheter. <span>Et bien vendre.</span></h2>
         <div className="a-tuiles">
           <Link className="a-tuile" href="/placard" data-revele><p className="a-sur">Le placard</p><h3>Combien valent vos parfums&nbsp;?</h3><p>Ajoutez ceux que vous avez, même entamés : on estime chacun d&apos;après la cote.</p><span className="a-lien">Estimer <Fleche /></span></Link>
           <Link className="a-tuile" href="/cote" data-revele><p className="a-sur">La cote</p><h3>Le juste prix, au millilitre.</h3><p>Ce que valent les parfums d&apos;occasion, d&apos;après les annonces vérifiées.</p><span className="a-lien">Voir la cote <Fleche /></span></Link>
+          <Link className="a-tuile" href="/verification" data-revele><p className="a-sur">Nos chiffres</p><h3>{chiffres ? <>{chiffres.pub} publiée{chiffres.pub > 1 ? 's' : ''}, {chiffres.ref} refusée{chiffres.ref > 1 ? 's' : ''}, ces 30 derniers jours.</> : 'Ce qu\'on publie, ce qu\'on refuse.'}</h3><p>Nos chiffres de vérification sont publics, raisons des refus comprises.</p><span className="a-lien">Voir les chiffres <Fleche /></span></Link>
+          <Link className="a-tuile" href="/guides" data-revele><p className="a-sur">Les guides</p><h3>Tout savoir avant d&apos;acheter ou de vendre.</h3><p>Reconnaître un faux, conserver un parfum, l&apos;estimer, le photographier, l&apos;emballer.</p><span className="a-lien">Lire les guides <Fleche /></span></Link>
         </div>
       </section>
 

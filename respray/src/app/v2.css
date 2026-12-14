@@ -148,6 +148,16 @@
 .a-tuile:hover { transform: scale(1.01); box-shadow: 0 30px 60px -36px rgba(0, 0, 0, .3); }
 .a-tuile h3 { font-size: clamp(1.6rem, 3vw, 2.3rem); font-weight: 600; letter-spacing: -.022em; line-height: 1.1; }
 .a-tuile p:not(.a-sur) { color: var(--texte-2); }
+.a-tuiles-titre { margin-bottom: 40px; }
+
+/* « une annonce, point par point » et le guide de réception, dans la grammaire des sections */
+.a-bloc { padding-block: clamp(64px, 9vw, 110px); }
+[data-v2] .a-bloc .anatomie { padding-top: 0; }
+[data-v2] .a-bloc .reception-section { margin-top: 0; padding-block: 0; background: none; }
+[data-v2] .anat-points button[aria-selected="true"] .anat-n, [data-v2] .rec-n { color: var(--accent); }
+[data-v2] .anat-carte { border-radius: var(--tuile); box-shadow: 0 40px 80px -50px rgba(0, 0, 0, .35); }
+[data-v2] .rec-item { border-radius: var(--tuile); background: var(--gris-section); }
+[data-v2] .rec-plus .filtre { border-radius: 980px; }
 .a-avis { display: grid; justify-items: center; padding-top: 48px; }
 
 /* ——— les cartes d'annonce, partout ——— */

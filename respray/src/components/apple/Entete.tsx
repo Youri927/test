@@ -6,7 +6,7 @@ import {BoutonTheme} from '@/components/Ambiance';
 /* L'en-tête de la nouvelle direction artistique, à la manière d'apple.com : une barre fine et translucide, le logo,
    les rubriques au centre, la recherche, le compte et « Vendre » à droite. Sur téléphone, un menu plein écran
    (sans JavaScript : <details>). Mêmes liens que l'en-tête actuel. */
-const LIENS: [string, string][] = [['/parfums', 'Parfums'], ['/recherches', 'Recherchés'], ['/comment-ca-marche', 'Comment ça marche'], ['/placard', 'Placard']];
+const LIENS: [string, string][] = [['/parfums', 'Parfums'], ['/recherches', 'Recherchés'], ['/comment-ca-marche', 'Comment ça marche'], ['/placard', 'Placard'], ['/guides', 'Guides']];
 const Loupe = () => <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5 21 21" /></svg>;
 
 export function EnteteApple({m, n}: {m: {prenom: string; pseudo: string; equipe: boolean} | null; n: number}) {
