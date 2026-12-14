@@ -14,8 +14,6 @@ import {Bouclier} from '@/components/Bouclier';
 import {Vaporise, Ico} from '@/components/Visuels';
 import {Direct, Ruban, Anatomie, Reception} from '@/components/Accueil';
 import {BlocTrustpilot} from '@/components/Trustpilot';
-import {styleV2} from '@/lib/style';
-import {AccueilApple} from '@/components/apple/Accueil';
 
 export const dynamic = 'force-dynamic';
 
@@ -57,16 +55,6 @@ export default async function Accueil() {
   // les images du haut de l'accueil sont demandées en premier, avant le reste de la page
   for (const src of [...pileSrc, demo('vendre.webp'), demo('vendre-sombre.webp')]) preload(src, {as: 'image', fetchPriority: 'high'});
 
-  // la nouvelle direction artistique (aperçu, ou pour tous avec DA_V2=1)
-  if (await styleV2()) {
-    return (
-      <>
-        <script type="application/ld+json" dangerouslySetInnerHTML={{__html: JSON.stringify(LD).replace(/</g, '\\u003c')}} />
-        <AccueilApple annonces={annonces} favs={favs} connecte={!!m} photos={pileSrc} recherches={recherches.lignes} total={recherches.total} moyenne={moyenne} chiffres={j.length ? {pub, ref} : null} />
-      </>
-    );
-  }
-
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{__html: JSON.stringify(LD).replace(/</g, '\\u003c')}} />
@@ -76,7 +64,7 @@ export default async function Accueil() {
           <div className="porte porte-acheter">
             <div className="porte-texte">
               <p className="surtitre">Acheter</p>
-              <h1>Le parfum de seconde main, sans le doute.</h1>
+              <h1>Le parfum de seconde main, <span className="ton2">sans le doute.</span></h1>
               <p className="porte-sous">Chaque annonce est vérifiée par l&apos;équipe avant d&apos;être en ligne. Et vous avez 7 jours, flacon en main, pour vérifier à votre tour.</p>
               <form className="cherche-grand" action="/parfums" role="search">
                 <label className="vh" htmlFor="q-hero">Rechercher un parfum ou une maison</label>
@@ -91,7 +79,7 @@ export default async function Accueil() {
           <Link className="porte porte-vendre" href="/vendre">
             <div className="porte-texte">
               <p className="surtitre">Vendre</p>
-              <h2>Il dort dans un placard ? Vendez‑le en six photos.</h2>
+              <h2>Il dort dans un placard ? <span className="ton2">Vendez‑le en six photos.</span></h2>
               <p>Une vérification, et il est en ligne. 5 % de commission seulement, 0 % pour les vendeurs fondateurs.</p>
               <span className="btn btn-noir">Vendre un parfum <Ico n="fleche" /></span>
             </div>
@@ -107,7 +95,7 @@ export default async function Accueil() {
           </Ruban>
         ) : (
           <div className="env">
-            <h2 className="grand-titre">En ce moment</h2>
+            <h2 className="grand-titre">En ce moment<span className="v2-seul">.</span> <span className="ton2 v2-seul">Vérifiées, prêtes à partir.</span></h2>
             <div className="bientot">
               <h3>Les premières annonces arrivent.</h3>
               <p className="aide">Chacune est vérifiée avant d&apos;apparaître ici. Laissez votre adresse : on vous écrit dès qu&apos;il y a du choix.</p>

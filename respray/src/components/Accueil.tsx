@@ -55,7 +55,7 @@ export function Ruban({maisons, total, aide, children}: {maisons: string[]; tota
   return (
     <>
       <div className="env ruban-tete">
-        <div><h2 className="grand-titre">En ce moment</h2><p className="aide">{aide}</p></div>
+        <div><h2 className="grand-titre">En ce moment<span className="v2-seul">.</span> <span className="ton2 v2-seul">Vérifiées, prêtes à partir.</span></h2><p className="aide">{aide}</p></div>
         <div className="ruban-fleches">
           <button className="rond" type="button" aria-label="Annonces précédentes" onClick={() => defiler(-1)}><Ico n="fleche" /></button>
           <button className="rond" type="button" aria-label="Annonces suivantes" onClick={() => defiler(1)}><Ico n="fleche" /></button>
@@ -94,7 +94,7 @@ export function Anatomie() {
     <section className="section env anatomie" ref={bloc}>
       <div className="anat-texte">
         <p className="surtitre">Pourquoi c&apos;est plus sûr</p>
-        <h2 className="grand-titre">Une annonce Respray, point par point.</h2>
+        <h2 className="grand-titre">Une annonce Respray, <span className="ton2">point par point.</span></h2>
         <ol className="anat-points auto" style={{'--duree': `${DUREE_ANAT}ms`} as React.CSSProperties} role="tablist" aria-label="Ce qui protège une vente">
           {ANATOMIE.map((x, k) => (
             <li key={x.t}>
@@ -195,7 +195,7 @@ export function Reception() {
       <div className="env reception">
         <div className="rec-gauche">
           <p className="surtitre">Le guide</p>
-          <h2 className="grand-titre">Vous venez de recevoir un parfum ? Vérifiez-le en 5 gestes.</h2>
+          <h2 className="grand-titre">Vous venez de recevoir un parfum ? <span className="ton2">Vérifiez-le en 5 gestes.</span></h2>
           <div className={`rec-progres ${n === 5 ? 'complet' : ''}`}>
             <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="27" /><circle className="rec-arc" cx="32" cy="32" r="27" style={{'--k': n / 5} as React.CSSProperties} /></svg>
             <span><strong>{n}/5</strong><small>{n === 5 ? 'Tout est conforme : confirmez la réception, le vendeur est payé.' : 'Cochez au fur et à mesure. Vous avez 7 jours.'}</small></span>

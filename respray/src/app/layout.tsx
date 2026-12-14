@@ -4,7 +4,6 @@ import './globals.css';
 import './site.css';
 import './v2.css';
 import {styleV2} from '@/lib/style';
-import {EnteteApple} from '@/components/apple/Entete';
 import {Logo, Symbole} from '@/components/Logo';
 import {moi} from '@/lib/auth';
 import {deconnexion} from './actions/compte';
@@ -39,7 +38,6 @@ export default async function Racine({children}: {children: React.ReactNode}) {
       <body>
         <Apparitions />
         <Mouvement />
-        {v2 ? <EnteteApple m={m ? {prenom: m.prenom, pseudo: m.pseudo, equipe: m.role === 'equipe'} : null} n={n} /> : (
         <header className="entete">
           <div className="env entete-in">
             <Link className="logo" href="/" aria-label="Respray, accueil">
@@ -64,7 +62,6 @@ export default async function Racine({children}: {children: React.ReactNode}) {
             <BoutonTheme />
           </div>
         </header>
-        )}
         <main id="vue">{children}</main>
         <footer className="pied pied-signature">
           <div className="env pied-in">
