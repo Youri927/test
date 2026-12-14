@@ -78,7 +78,7 @@ export default async function Parfums({searchParams}: {searchParams: Promise<Q>}
       ) : q ? (
         <div className="vide-demande">
           <h2 className="h2">Personne ne le vend encore.</h2>
-          {f.envie === 'ok' ? <p className="envie-ok">✓ C'est noté : vous serez prévenu dans votre activité dès qu'une annonce vérifiée arrive.</p> : null}
+          {f.envie === 'ok' ? <p className="envie-ok">✓ C'est noté : on vous prévient dès qu'une annonce vérifiée arrive, dans votre activité{m?.emailsActivite ? ' et par e-mail' : ' (les e-mails sont désactivés dans votre compte)'}. Votre envie dure 30 jours, prolongeable dans <Link className="lien-souligne" href="/compte#envies">Mon compte</Link>.</p> : null}
           {cherche.length ? (
             <ul className="demande-liste">
               {cherche.map(({p, maison}) => {
@@ -99,7 +99,7 @@ export default async function Parfums({searchParams}: {searchParams: Promise<Q>}
           ) : (
             <div className="bientot">
               <p className="aide">« {q} » n'est pas encore dans le catalogue. Laissez-le dans votre liste d'envies : on vous prévient dès qu'une annonce qui y correspond est vérifiée.</p>
-              <FormEnvie texte={q} retour={retourIci} connecte={!!m} deja={mesEnvies.some((e) => normal(e.texte) === normal(q))} libelle={`Me prévenir pour « ${q} »`} />
+              {f.envie === 'ok' ? null : <FormEnvie texte={q} retour={retourIci} connecte={!!m} deja={mesEnvies.some((e) => normal(e.texte) === normal(q))} libelle={`Me prévenir pour « ${q} »`} />}
               <p className="aide">Vous l'avez ? <Link className="lien-souligne" href="/vendre">Vendez-le en six photos</Link> : l'équipe l'ajoutera au catalogue.</p>
             </div>
           )}

@@ -5,7 +5,7 @@ import {ChampsCriteres} from '@/components/Criteres';
 /* « Préviens-moi » : ajoute un parfum (ou un nom cherché) à la liste d'envies, avec un prix maximum facultatif.
    Sans compte : une alerte par e-mail, confirmée par un lien (AlerteInvite, lib/alertes). */
 export function FormEnvie({parfumId, texte, quoi, retour, connecte, deja = false, libelle = 'Me prévenir quand il arrive'}: {parfumId?: number; texte?: string; quoi?: string; retour: string; connecte: boolean; deja?: boolean; libelle?: string}) {
-  if (deja) return <p className="envie-ok">✓ Dans votre liste d'envies : vous serez prévenu dès qu'une annonce vérifiée arrive.</p>;
+  if (deja) return <p className="envie-ok">✓ Dans votre liste d'envies : vous serez prévenu dès qu'une annonce vérifiée arrive, dans votre activité et par e-mail (selon vos réglages).</p>;
   if (!connecte) return <AlerteInvite parfumId={parfumId} texte={texte} quoi={quoi || texte || ''} libelle={libelle} />;
   return (
     <form action={ajouterEnvie} className="envie-form">
