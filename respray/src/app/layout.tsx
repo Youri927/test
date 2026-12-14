@@ -2,6 +2,8 @@ import type {Metadata, Viewport} from 'next';
 import Link from 'next/link';
 import './globals.css';
 import './site.css';
+import './v2.css';
+import {styleV2} from '@/lib/style';
 import {Logo, Symbole} from '@/components/Logo';
 import {moi} from '@/lib/auth';
 import {deconnexion} from './actions/compte';
@@ -30,7 +32,7 @@ export default async function Racine({children}: {children: React.ReactNode}) {
   const m = await moi();
   const n = m ? await nonLues(m.id) : 0;
   return (
-    <html lang="fr" suppressHydrationWarning>
+    <html lang="fr" data-v2={(await styleV2()) ? '' : undefined} suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{__html: SCRIPT_THEME}} /></head>
       <body>
         <Apparitions />

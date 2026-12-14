@@ -1,0 +1,69 @@
+/* ——— La nouvelle direction artistique : « l'actuel, sans le côté IA » ———
+   Même esprit (clair, Apple, le noir pour les actions), mais : une police à nous (Schibsted Grotesk) au lieu d'Inter,
+   presque plus de cartes grises ni de pilules (des filets fins, des coins à peine arrondis), des boutons
+   rectangulaires, les photos plus grandes, et la vérification écrite simplement plutôt qu'en pastille.
+   Seulement sur <html data-v2> : en aperçu (/apercu), ou pour tous avec DA_V2=1. */
+
+/* hors aperçu : les deux nouveaux éléments de la carte d'annonce restent cachés */
+.carte-neuf, .carte-verif { display: none; }
+
+@font-face { font-family: "Schibsted Grotesk"; src: url(/fonts/schibsted-grotesk.woff2) format("woff2"); font-weight: 400 800; font-style: normal; font-display: swap; }
+
+[data-v2] {
+  --police: "Schibsted Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  --rayon: 6px;
+  --coin: 14px; /* les blocs */
+  --coin-bouton: 10px;
+}
+
+/* ——— la typographie : moins serrée, moins grasse ——— */
+[data-v2] body { font-size: 16px; }
+[data-v2] :is(.titre-page, .grand-titre, .porte h1, .porte h2, .h2, .bientot h3) { font-weight: 600; letter-spacing: -.018em; }
+[data-v2] .porte h1 { letter-spacing: -.022em; line-height: 1.02; }
+[data-v2] .surtitre { text-transform: none; letter-spacing: 0; font-size: 14px; font-weight: 500; color: var(--texte-2); }
+[data-v2] .surtitre::before { display: none; }
+
+/* ——— boutons et champs : rectangulaires ——— */
+[data-v2] .btn { border-radius: var(--coin-bouton); font-weight: 600; }
+[data-v2] .btn-petit { border-radius: 8px; }
+[data-v2] .champ, [data-v2] .cherche-grand { border-radius: var(--coin-bouton); }
+[data-v2] .cherche-grand { border: 1.5px solid var(--texte); box-shadow: none; }
+[data-v2] .porte .cherche-grand { border-color: var(--texte); box-shadow: none; }
+[data-v2] .cherche input { border-radius: var(--coin-bouton); background: var(--fond); box-shadow: inset 0 0 0 1px var(--trait); }
+[data-v2] .cherche input:focus { box-shadow: inset 0 0 0 1.5px var(--texte); outline: none; }
+
+/* ——— plus de grands aplats gris : des filets fins ——— */
+[data-v2] :is(.bientot, .action-bloc, .tuile, .bloc-recherches-liste li, .recherches-liste li, .placard-liste li, .bloc-recherches-dites, .alerte-form, .envie-form) {
+  background: var(--fond); border-radius: var(--coin); box-shadow: inset 0 0 0 1px var(--trait);
+}
+[data-v2] .porte { border-radius: var(--coin); }
+[data-v2] .porte-acheter { background: var(--fond); padding-left: 0; }
+[data-v2] .porte-vendre { background: var(--gris-porte); } /* le même gris que le rendu du flacon */
+[data-v2] .verifie-bloc { border-radius: var(--coin); background: var(--fond); }
+[data-v2] .placard-demande { border-radius: var(--coin); }
+
+/* ——— la carte d'annonce : la photo en grand, le prix, le neuf en référence, « vérifiée » écrit ——— */
+[data-v2] .carte-photo { border-radius: var(--rayon); margin-bottom: 12px; }
+[data-v2] .carte-photo .etiq-verif { display: none; }
+[data-v2] .etiq { border-radius: 5px; }
+[data-v2] .carte-prix { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; font-size: 18px; font-weight: 700; letter-spacing: -.01em; }
+[data-v2] .carte-remise { display: none; }
+[data-v2] .carte-neuf { display: inline; font-size: 13px; font-weight: 400; color: var(--texte-2); letter-spacing: 0; }
+[data-v2] .carte-nom { font-weight: 600; font-size: 15.5px; margin-top: 2px; }
+[data-v2] .carte-verif { display: block; margin-top: 4px; font-size: 12.5px; font-weight: 500; color: var(--accent); }
+[data-v2] .badge-fondateur { border-radius: 5px; }
+[data-v2] .grille { gap: 34px 18px; }
+
+/* ——— les photos : à peine arrondies (accueil, fiche annonce) ——— */
+[data-v2] .pile-photo { border-radius: 8px; }
+[data-v2] .galerie-reelle img, [data-v2] .galerie-reelle .grande img { border-radius: var(--rayon); }
+
+/* ——— l'en-tête : un filet, rien de plus ——— */
+[data-v2] .entete-in { min-height: 64px; }
+[data-v2] .nav a:not(.btn) { font-weight: 500; }
+
+@media (max-width: 640px) {
+  [data-v2] .porte-acheter { padding-right: 0; }
+  [data-v2] .grille { gap: 26px 12px; }
+  [data-v2] .carte-prix { font-size: 17px; }
+}

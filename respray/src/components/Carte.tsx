@@ -23,12 +23,13 @@ export function Carte({a, favori = false, connecte = false}: {a: AnnonceAvecPhot
           {a.etat === 'neuf' ? <span className="etiq etiq-bas">Neuf sous blister</span> : null}
           {a.avantJusqua && a.avantJusqua > new Date() ? <span className="etiq etiq-avant">Mise en avant</span> : null}
         </div>
-        <span className="carte-prix">{eur(a.prix)}{r ? <span className="carte-remise" title={`${r.pct} % moins cher au millilitre que le neuf (prix indicatif ${eur(r.neuf)})`}>−{r.pct} % vs neuf</span> : null}</span>
+        <span className="carte-prix">{eur(a.prix)}{r ? <span className="carte-remise" title={`${r.pct} % moins cher au millilitre que le neuf (prix indicatif ${eur(r.neuf)})`}>−{r.pct} % vs neuf</span> : null}{r ? <span className="carte-neuf" title="Prix neuf indicatif pour ce format">neuf {eur(r.neuf)}</span> : null}</span>
         <span className="carte-nom">{a.parfumNom}</span>
         <span className="carte-maison">{a.maisonNom}</span>
         <span className="carte-meta">{a.ml} ml · {a.etat === 'neuf' ? 'neuf' : `reste ~${a.niveau} %`}</span>
         {a.vendeur.note ? <span className="carte-note"><span aria-hidden="true">★</span> {a.vendeur.note.moyenne.toLocaleString('fr-FR')} <span>({a.vendeur.note.n} avis)</span></span> : null}
         {a.vendeur.fondateur ? <span className="badge-fondateur">Vendeur fondateur</span> : null}
+        <span className="carte-verif">✓ Vérifiée par l&apos;équipe</span>
       </Link>
       {connecte ? (
         <form action={basculerFavori} className="coeur-form">
