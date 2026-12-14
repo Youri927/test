@@ -47,6 +47,7 @@ export default async function Racine({children}: {children: React.ReactNode}) {
             </form>
             <nav className="nav" aria-label="Principale">
               <Link href="/parfums">Parfums</Link>
+              <Link href="/recherches">Recherchés</Link>
               <Link href="/comment-ca-marche">Comment ça marche</Link>
               <Link href="/placard">Mon placard</Link>
               {m ? <Link href="/activite" className="nav-activite nav-garde" aria-label={n ? `Activité, ${n} nouveau${n > 1 ? 'x' : ''}` : 'Activité'}>Activité{n ? <b className="pastille-n">{n}</b> : null}</Link> : null}

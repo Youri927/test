@@ -4,6 +4,7 @@ import Link from 'next/link';
 import {moi} from '@/lib/auth';
 import {FormVendre, type Depart} from '@/components/FormVendre';
 import {prixAuMl, demande} from '@/lib/marche';
+import {recherchesEnCours} from '@/lib/recherches';
 
 export const metadata = {
   title: 'Vendre son parfum d\'occasion, vérifié et payé',
@@ -25,12 +26,13 @@ export default async function Vendre({searchParams}: {searchParams: Promise<{par
   // arrivé du placard : le parfum, la contenance et le niveau sont déjà choisis
   const choisi = q.parfum ? ps.find((p) => p.id === Number(q.parfum)) : null;
   const depart: Depart | undefined = choisi ? {maisonId: String(choisi.maisonId), parfumId: String(choisi.id), ml: q.ml ? String(Number(q.ml)) : '', niveau: Math.min(100, Math.max(5, Number(q.niveau) || 100)), prix: Number(q.prix) > 0 ? String(Math.round(Number(q.prix))) : ''} : undefined;
-  const [occ, dem] = await Promise.all([prixAuMl(), demande()]);
+  const [occ, dem, recherches] = await Promise.all([prixAuMl(), demande(), recherchesEnCours()]);
   const maisons = ms.map((x) => ({id: x.id, nom: x.nom, parfums: ps.filter((p) => p.maisonId === x.id).map((p) => ({id: p.id, nom: p.nom, conc: p.conc, genre: p.genre, famille: p.famille, notes: p.notes, formats: p.formats}))}));
   return (
     <div className="env page vendre">
       <h1 className="titre-page">Vendre un parfum</h1>
       <p className="chapo">Mise en ligne gratuite, 5 % de commission à la vente. Plus votre annonce est précise, plus elle se vend vite, et moins l'acheteur a de questions.</p>
+      {recherches.total ? <p className="bandeau-recherches"><strong>{recherches.total} personne{recherches.total > 1 ? 's attendent' : ' attend'} un parfum en ce moment.</strong> Vous l&apos;avez peut-être : <Link className="lien-souligne" href="/recherches">voir ce que les gens cherchent</Link>. Elles sont prévenues dès que votre annonce est vérifiée.</p> : null}
       <FormVendre maisons={maisons} pseudo={m.pseudo} prix={prix} occ={occ} demande={dem} depart={depart} credits={m.credits} fondateur={m.fondateur} />
     </div>
   );

@@ -3,6 +3,8 @@ import {preload} from 'react-dom';
 import {and, gt, inArray} from 'drizzle-orm';
 import {db, schema} from '@/db';
 import {publiees} from '@/lib/annonces';
+import {recherchesEnCours} from '@/lib/recherches';
+import {BlocRecherches} from '@/components/Recherches';
 import {moi} from '@/lib/auth';
 import {remise} from '@/lib/cote';
 import {demo} from '@/lib/demo';
@@ -39,7 +41,7 @@ const il = (d: Date | null) => {
    d'annonce inventée : tant qu'il y en a peu, l'accueil le dit et propose d'être prévenu. */
 export default async function Accueil() {
   const m = await moi();
-  const annonces = await publiees(24, true);
+  const [annonces, recherches] = await Promise.all([publiees(24, true), recherchesEnCours()]);
   const j = await db.select({action: schema.journal.action}).from(schema.journal).where(and(gt(schema.journal.creeLe, new Date(Date.now() - 30 * 864e5)), inArray(schema.journal.action, ['annonce_publiee', 'annonce_refusee'])));
   const pub = j.filter((x) => x.action === 'annonce_publiee').length;
   const ref = j.length - pub;
@@ -106,6 +108,8 @@ export default async function Accueil() {
         ) : null}
       </section>
 
+      <BlocRecherches lignes={recherches.lignes} total={recherches.total} />
+
       <Anatomie />
       <Reception />
 
@@ -125,7 +129,7 @@ export default async function Accueil() {
           <Bouclier taille={64} anime={false} />
           <p className="surtitre">Nos chiffres</p>
           <h2 className="h2">{j.length ? <><span data-compte>{pub}</span> annonce{pub > 1 ? 's' : ''} publiée{pub > 1 ? 's' : ''}, <span data-compte>{ref}</span> refusée{ref > 1 ? 's' : ''} ces 30 derniers jours.</> : 'Ce qu\'on publie, ce qu\'on refuse, et pourquoi.'}</h2>
-          <p className="aide">Une vérification qui ne refuse rien ne prouve rien. Les nôtres sont publiques, raisons comprises.</p>
+          <p className="aide">Ce qu&apos;on publie, ce qu&apos;on refuse et pourquoi : nos chiffres sont publics, raisons comprises.</p>
           <span className="lien">Voir les chiffres</span>
         </Link>
       </section>
