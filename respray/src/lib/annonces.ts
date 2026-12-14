@@ -1,5 +1,5 @@
 import 'server-only';
-import {eq, and, desc, inArray} from 'drizzle-orm';
+import {eq, and, desc, inArray, sql} from 'drizzle-orm';
 import {db, schema} from '@/db';
 import {notesDe, type Note} from '@/lib/avis';
 
@@ -23,8 +23,11 @@ export async function completer(liste: (typeof schema.annonces.$inferSelect)[]):
   }));
 }
 
-export async function publiees(limite = 60) {
-  const liste = await db.select().from(schema.annonces).where(eq(schema.annonces.statut, 'publiee')).orderBy(desc(schema.annonces.publieeLe)).limit(limite);
+/* les annonces en ligne, les plus récentes d'abord ; pour l'accueil, celles mises en avant 7 jours (« et sur l'accueil »)
+   passent devant tant que leur mise en avant dure */
+export async function publiees(limite = 60, accueil = false) {
+  const surAccueil = sql<number>`case when ${schema.annonces.miseEnAvant} = '7j' and ${schema.annonces.avantJusqua} > now() then 1 else 0 end`;
+  const liste = await db.select().from(schema.annonces).where(eq(schema.annonces.statut, 'publiee')).orderBy(...(accueil ? [desc(surAccueil)] : []), desc(schema.annonces.publieeLe)).limit(limite);
   return completer(liste);
 }
 

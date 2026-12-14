@@ -39,7 +39,7 @@ const il = (d: Date | null) => {
    d'annonce inventée : tant qu'il y en a peu, l'accueil le dit et propose d'être prévenu. */
 export default async function Accueil() {
   const m = await moi();
-  const annonces = await publiees(24);
+  const annonces = await publiees(24, true);
   const j = await db.select({action: schema.journal.action}).from(schema.journal).where(and(gt(schema.journal.creeLe, new Date(Date.now() - 30 * 864e5)), inArray(schema.journal.action, ['annonce_publiee', 'annonce_refusee'])));
   const pub = j.filter((x) => x.action === 'annonce_publiee').length;
   const ref = j.length - pub;
