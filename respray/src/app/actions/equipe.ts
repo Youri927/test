@@ -10,7 +10,7 @@ import {noter} from '@/lib/journal';
 import {notifier} from '@/lib/activite';
 import {activer} from '@/lib/avant';
 import {eur} from '@/lib/regles';
-import {correspond, prevenirAlertes} from '@/lib/alertes';
+import {correspond, estActive, prevenirAlertes} from '@/lib/alertes';
 import {proprement} from '@/lib/regles';
 
 const id = (f: FormData, k = 'id') => Number(f.get(k));
@@ -25,7 +25,7 @@ async function annonce(n: number) {
    activité ; chaque alerte sans compte confirmée reçoit son unique e-mail (lib/alertes) */
 async function prevenirEnvies(a: typeof schema.annonces.$inferSelect) {
   const envies = await db.select().from(schema.envies).where(isNotNull(schema.envies.membreId));
-  const vise = envies.filter((x) => x.membreId !== a.vendeurId && correspond(x, a));
+  const vise = envies.filter((x) => x.membreId !== a.vendeurId && estActive(x) && correspond(x, a));
   for (const m of new Set(vise.map((x) => x.membreId!))) await notifier(m, 'envie', `Il est arrivé : ${a.parfumNom} (${a.maisonNom}), ${a.ml} ml, ${eur(a.prix)}. Vérifié par l'équipe.`, `/annonces/${a.id}`);
   await prevenirAlertes(a);
 }

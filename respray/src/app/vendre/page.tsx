@@ -11,9 +11,9 @@ export const metadata = {
 };
 export const dynamic = 'force-dynamic';
 
-export default async function Vendre({searchParams}: {searchParams: Promise<{parfum?: string; ml?: string; niveau?: string}>}) {
+export default async function Vendre({searchParams}: {searchParams: Promise<{parfum?: string; ml?: string; niveau?: string; prix?: string}>}) {
   const q = await searchParams;
-  const retour = '/vendre' + (q.parfum ? `?parfum=${Number(q.parfum)}&ml=${Number(q.ml) || ''}&niveau=${Number(q.niveau) || ''}` : '');
+  const retour = '/vendre' + (q.parfum ? `?parfum=${Number(q.parfum)}&ml=${Number(q.ml) || ''}&niveau=${Number(q.niveau) || ''}${Number(q.prix) > 0 ? `&prix=${Math.round(Number(q.prix))}` : ''}` : '');
   const m = await moi();
   // sans compte : la page explique la vente (et Google peut la lire), puis invite à créer un compte
   if (!m) return <VendrePublic retour={retour} />;
@@ -24,7 +24,7 @@ export default async function Vendre({searchParams}: {searchParams: Promise<{par
   enLigne.forEach((a) => a.parfumId && (prix[a.parfumId] ||= []).push(a.prix));
   // arrivé du placard : le parfum, la contenance et le niveau sont déjà choisis
   const choisi = q.parfum ? ps.find((p) => p.id === Number(q.parfum)) : null;
-  const depart: Depart | undefined = choisi ? {maisonId: String(choisi.maisonId), parfumId: String(choisi.id), ml: q.ml ? String(Number(q.ml)) : '', niveau: Math.min(100, Math.max(5, Number(q.niveau) || 100))} : undefined;
+  const depart: Depart | undefined = choisi ? {maisonId: String(choisi.maisonId), parfumId: String(choisi.id), ml: q.ml ? String(Number(q.ml)) : '', niveau: Math.min(100, Math.max(5, Number(q.niveau) || 100)), prix: Number(q.prix) > 0 ? String(Math.round(Number(q.prix))) : ''} : undefined;
   const [occ, dem] = await Promise.all([prixAuMl(), demande()]);
   const maisons = ms.map((x) => ({id: x.id, nom: x.nom, parfums: ps.filter((p) => p.maisonId === x.id).map((p) => ({id: p.id, nom: p.nom, conc: p.conc, genre: p.genre, famille: p.famille, notes: p.notes, formats: p.formats}))}));
   return (

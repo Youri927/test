@@ -6,7 +6,10 @@ import {db, schema} from '@/db';
 import {Carte} from '@/components/Carte';
 import {eur} from '@/lib/regles';
 import {RemplacerPhoto} from '@/components/RemplacerPhoto';
-import {proposerAuxFavoris, retirerEnvie} from '@/app/actions/marche';
+import {proposerAuxFavoris, retirerEnvie, prolongerEnvie} from '@/app/actions/marche';
+import {criteres} from '@/lib/alertes';
+
+const jourCourt = new Intl.DateTimeFormat('fr-FR', {day: 'numeric', month: 'long'});
 import {reglerEmails, deconnexion} from '@/app/actions/compte';
 import {payerMiseEnAvant} from '@/app/actions/commandes';
 import {verifierPaiementAvant} from '@/lib/avant';
@@ -94,8 +97,8 @@ export default async function Compte({searchParams}: {searchParams: Promise<{pro
         {envies.length ? (
           <ul className="envies-liste">
             {envies.map(({e, nom}) => (
-              <li key={e.id}><span><strong>{nom || `« ${e.texte} »`}</strong>{e.prixMax ? <small> · jusqu'à {eur(e.prixMax)}</small> : null}</span>
-                <form action={retirerEnvie}><input type="hidden" name="id" value={e.id} /><button className="lien-bouton" type="submit">Retirer</button></form></li>
+              <li key={e.id}><span><strong>{nom || `« ${e.texte} »`}</strong>{criteres(e) ? <small> · {criteres(e)}</small> : null}<small className="envie-fin">{e.expireLe ? (e.expireLe > new Date() ? ` · jusqu'au ${jourCourt.format(e.expireLe)}` : ' · terminée : prolongez-la pour être prévenu') : ''}</small></span>
+                <span className="envie-actions">{e.expireLe ? <form action={prolongerEnvie}><input type="hidden" name="id" value={e.id} /><button className="lien-bouton" type="submit">Prolonger 30 jours</button></form> : null}<form action={retirerEnvie}><input type="hidden" name="id" value={e.id} /><button className="lien-bouton" type="submit">Retirer</button></form></span></li>
             ))}
           </ul>
         ) : <p className="aide">Sur la page d'un parfum ou après une recherche, « Me prévenir quand il arrive » l'ajoute ici. Vous êtes prévenu dès qu'une annonce vérifiée arrive, à votre prix.</p>}

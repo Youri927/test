@@ -4,6 +4,7 @@
    Sans JavaScript, <details> s'ouvre quand même et le formulaire part normalement. */
 import {useActionState, useRef} from 'react';
 import {creerAlerte, type EtatAlerte} from '@/app/actions/alertes';
+import {ChampsCriteres} from '@/components/Criteres';
 
 export function AlerteInvite({parfumId, texte, quoi, libelle}: {parfumId?: number; texte?: string; quoi: string; libelle: string}) {
   const [etat, envoyer, enCours] = useActionState<EtatAlerte, FormData>(creerAlerte, {});
@@ -20,9 +21,10 @@ export function AlerteInvite({parfumId, texte, quoi, libelle}: {parfumId?: numbe
           <input ref={champ} id={`alerte-${parfumId ?? 't'}`} name="email" type="email" inputMode="email" autoComplete="email" required className="champ" placeholder="votre@email.fr" defaultValue={etat.email} />
           <button className="btn btn-noir" type="submit" disabled={enCours}>{enCours ? 'Envoi…' : 'Me prévenir'}</button>
         </div>
+        <ChampsCriteres id={`a-${parfumId ?? 't'}`} />
         <input className="vh" tabIndex={-1} autoComplete="off" name="site" aria-hidden="true" />
         {etat.erreur ? <p className="erreur" role="alert">{etat.erreur}</p> : null}
-        <p className="aide">Un seul e-mail, dès qu&apos;une annonce vérifiée arrive. Sans compte, sans newsletter, annulable à tout moment.</p>
+        <p className="aide">Un seul e-mail, dès qu&apos;une annonce vérifiée correspond. Valable 30 jours, prolongeable. Sans compte, sans newsletter, annulable à tout moment.</p>
       </form>
     </details>
   );

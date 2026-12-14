@@ -9,6 +9,8 @@ import {db, schema} from '@/db';
 import {exigerMembre, moi} from '@/lib/auth';
 import {notifier, masquer} from '@/lib/activite';
 import {eur} from '@/lib/regles';
+import {DUREE} from '@/lib/alertes';
+import {lireCriteres} from '@/app/actions/alertes';
 
 const nombre = (x: FormDataEntryValue | null) => Number(String(x ?? '').replace(',', '.').replace(/[^\d.]/g, '')) || 0;
 const retour = (f: FormData, defaut: string) => {
@@ -23,13 +25,21 @@ export async function ajouterEnvie(f: FormData) {
   const m = await exigerMembre(r);
   const parfumId = nombre(f.get('parfumId')) || null;
   const texte = String(f.get('texte') || '').trim().slice(0, 120);
-  const prixMax = nombre(f.get('prixMax')) || null;
+  const {mlMin, budget} = await lireCriteres(f);
   if (!parfumId && texte.length < 2) redirect(r);
+  // une envie dure 30 jours (prolongeable) : la demande montrée aux vendeurs reste vivante
+  const champs = {mlMin, budget, prixMax: null, expireLe: new Date(Date.now() + DUREE), rappelLe: null};
   const deja = await db.query.envies.findFirst({where: and(eq(schema.envies.membreId, m.id), parfumId ? eq(schema.envies.parfumId, parfumId) : eq(schema.envies.texte, texte))});
-  if (deja) await db.update(schema.envies).set({prixMax}).where(eq(schema.envies.id, deja.id));
-  else await db.insert(schema.envies).values({membreId: m.id, parfumId, texte: parfumId ? '' : texte, prixMax});
+  if (deja) await db.update(schema.envies).set(champs).where(eq(schema.envies.id, deja.id));
+  else await db.insert(schema.envies).values({membreId: m.id, parfumId, texte: parfumId ? '' : texte, ...champs});
   revalidatePath(r);
   redirect(r + (r.includes('?') ? '&' : '?') + 'envie=ok');
+}
+
+export async function prolongerEnvie(f: FormData) {
+  const m = await exigerMembre('/compte');
+  await db.update(schema.envies).set({expireLe: new Date(Date.now() + DUREE), rappelLe: null}).where(and(eq(schema.envies.id, nombre(f.get('id'))), eq(schema.envies.membreId, m.id)));
+  revalidatePath('/compte');
 }
 
 export async function retirerEnvie(f: FormData) {

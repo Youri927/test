@@ -1,5 +1,6 @@
 import {ajouterEnvie} from '@/app/actions/marche';
 import {AlerteInvite} from '@/components/AlerteInvite';
+import {ChampsCriteres} from '@/components/Criteres';
 
 /* « Préviens-moi » : ajoute un parfum (ou un nom cherché) à la liste d'envies, avec un prix maximum facultatif.
    Sans compte : une alerte par e-mail, confirmée par un lien (AlerteInvite, lib/alertes). */
@@ -10,7 +11,7 @@ export function FormEnvie({parfumId, texte, quoi, retour, connecte, deja = false
     <form action={ajouterEnvie} className="envie-form">
       {parfumId ? <input type="hidden" name="parfumId" value={parfumId} /> : <input type="hidden" name="texte" value={texte} />}
       <input type="hidden" name="retour" value={retour} />
-      <div className="champ-prix"><input name="prixMax" className="champ" inputMode="decimal" placeholder="Prix max (facultatif)" aria-label="Prix maximum, facultatif" /><span>€</span></div>
+      <ChampsCriteres id={`e-${parfumId ?? 't'}`} />
       <button className="btn btn-noir" type="submit">{libelle}</button>
     </form>
   );

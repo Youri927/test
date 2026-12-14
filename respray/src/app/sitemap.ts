@@ -21,6 +21,7 @@ export default async function plan(): Promise<MetadataRoute.Sitemap> {
     {url: `${base}/parfums`, changeFrequency: 'daily'},
     {url: `${base}/fondateurs`},
     {url: `${base}/cote`, changeFrequency: 'weekly'},
+    {url: `${base}/recherches`, changeFrequency: 'daily'},
     {url: `${base}/comment-ca-marche`},
     {url: `${base}/placard`},
     {url: `${base}/verification`, changeFrequency: 'daily'},

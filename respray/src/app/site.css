@@ -646,3 +646,41 @@ a.pied-trustpilot span { color: #00b67a; }
   .alerte-ligne .btn { width: 100%; }
   .alerte-ligne .champ { font-size: 16px; } /* pas de zoom automatique sur iPhone */
 }
+
+/* les critères facultatifs d'une envie ou d'une alerte */
+.criteres { font-size: 14px; }
+.criteres > summary { cursor: pointer; color: var(--texte-2); text-decoration: underline; text-underline-offset: 3px; width: fit-content; }
+.criteres > summary small { text-decoration: none; }
+.criteres-champs { display: grid; gap: 6px; margin-top: 10px; }
+.criteres-champs label { font-size: 13.5px; font-weight: 600; }
+.criteres-champs .champ { width: 100%; }
+.envie-actions { display: inline-flex; gap: 14px; flex-wrap: wrap; }
+.envie-fin { color: var(--texte-2); }
+
+/* le marché inversé, dans le placard : des personnes cherchent ce flacon */
+
+.placard-demande { grid-column: 1 / -1; display: grid; gap: 12px; margin-top: 12px; padding: 16px 18px; border-radius: 18px; background: color-mix(in srgb, var(--vert) 9%, var(--fond)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--vert) 26%, transparent); }
+.placard-demande-titre { display: grid; gap: 2px; }
+.placard-demande-titre strong { color: var(--vert); font-size: 17px; }
+.placard-demande-titre span { font-size: 14px; color: var(--texte-2); }
+.placard-demande-prix { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; }
+.placard-demande-prix div { display: grid; gap: 2px; padding: 10px 12px; border-radius: 12px; background: var(--fond); }
+.placard-demande-prix dt { font-size: 12px; color: var(--texte-2); }
+.placard-demande-prix dd { margin: 0; font-weight: 700; font-size: 18px; letter-spacing: -.01em; }
+.placard-demande .btn { justify-self: start; }
+@media (max-width: 520px) { .placard-demande-prix div { padding: 8px 10px; } .placard-demande-prix dd { font-size: 16px; } .placard-demande-prix dt { font-size: 11px; } .placard-demande .btn { justify-self: stretch; } }
+
+/* la page publique des recherches (le marché inversé) */
+.recherches-liste { list-style: none; padding: 0; margin: 18px 0 0; display: grid; gap: 10px; }
+.recherches-liste li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 16px; padding: 16px 18px; border-radius: 18px; background: var(--fond-2); }
+.recherches-nom { display: grid; gap: 2px; }
+.recherches-nom small, .recherches-details { color: var(--texte-2); font-size: 13.5px; }
+.recherches-n { display: grid; justify-items: center; line-height: 1.1; }
+.recherches-n b { font-size: 26px; letter-spacing: -.02em; }
+.recherches-n small { color: var(--texte-2); font-size: 12px; }
+.recherches-actions { display: grid; gap: 6px; justify-items: end; font-size: 14px; }
+.recherches-note { margin-top: 22px; }
+@media (max-width: 640px) {
+  .recherches-liste li { grid-template-columns: minmax(0, 1fr) auto; }
+  .recherches-actions { grid-column: 1 / -1; justify-items: stretch; text-align: center; }
+}

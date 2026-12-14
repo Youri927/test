@@ -193,7 +193,15 @@ export const envies = pgTable(
     texte: text('texte').notNull().default(''),
     // la variante voulue (« Eau de parfum », « Extrait de parfum »…) ; vide : toutes
     conc: text('conc').notNull().default(''),
+    // ancien critère des membres : le prix affiché maximum (remplacé par le budget livraison comprise)
     prixMax: real('prix_max'),
+    // les critères de la recherche : ce qu'il doit rester au minimum (ml), et le budget livraison comprise
+    // (prix + protection acheteur + envoi en point relais)
+    mlMin: integer('ml_min'),
+    budget: real('budget'),
+    // une envie dure 30 jours, renouvelable : la demande affichée aux vendeurs reste vivante (vide : sans fin, anciennes envies)
+    expireLe: timestamp('expire_le', {withTimezone: true}),
+    rappelLe: timestamp('rappel_le', {withTimezone: true}),
     // ——— alertes sans compte ———
     email: text('email'),
     // clé de dédoublonnage : adresse + parfum (ou recherche normalisée) + variante

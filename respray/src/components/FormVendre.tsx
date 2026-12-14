@@ -12,7 +12,7 @@ import {ChoixParfum, type Choix} from '@/components/ChoixParfum';
 import {Montant} from '@/components/Mouvement';
 
 type Parfum = {id: number; nom: string; conc: string; genre: string; famille: string; notes: string; formats: {ml: number; neuf?: number}[]};
-export type Depart = {maisonId?: string; parfumId?: string; ml?: string; niveau?: number};
+export type Depart = {maisonId?: string; parfumId?: string; ml?: string; niveau?: number; prix?: string};
 const BROUILLON = 'respray-brouillon-vente';
 type Maison = {id: number; nom: string; parfums: Parfum[]};
 
@@ -47,7 +47,7 @@ const VIDE = {
 
 export function FormVendre({maisons, pseudo, prix, occ = {}, demande = {}, depart, credits = 0, fondateur = false}: {maisons: Maison[]; pseudo: string; prix: Record<number, number[]>; occ?: Record<number, number[]>; demande?: Record<number, number>; depart?: Depart; credits?: number; fondateur?: boolean}) {
   const [etat, agir, enCours] = useActionState<EtatVente, FormData>(envoyerVente, {});
-  const [v, setV] = useState({...VIDE, ...(depart ? {maisonId: depart.maisonId || '', parfumId: depart.parfumId || '', ml: depart.ml || '', niveau: depart.niveau ?? 80, etat: (depart.niveau ?? 80) >= 100 ? 'neuf' : 'entame'} : {})});
+  const [v, setV] = useState({...VIDE, ...(depart ? {maisonId: depart.maisonId || '', parfumId: depart.parfumId || '', ml: depart.ml || '', niveau: depart.niveau ?? 80, etat: (depart.niveau ?? 80) >= 100 ? 'neuf' : 'entame', prix: depart.prix || ''} : {})});
   const [familles, setFamilles] = useState<string[]>([]);
   const [defauts, setDefauts] = useState<string[]>([]);
   const [apercus, setApercus] = useState<Record<string, string>>({});

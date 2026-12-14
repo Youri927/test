@@ -77,6 +77,7 @@ export default async function Racine({children}: {children: React.ReactNode}) {
                 <Link href="/guides/photographier-un-parfum-pour-le-vendre">Les 6 photos</Link>
                 <Link href="/guides/emballer-un-parfum-pour-l-envoyer">Emballer un flacon</Link>
                 <Link href="/placard">Combien vaut mon placard</Link>
+                <Link href="/recherches">Ce que les gens cherchent</Link>
               </div>
               <div>
                 <p className="pied-titre">Respray</p>

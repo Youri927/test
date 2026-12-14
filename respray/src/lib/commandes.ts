@@ -12,7 +12,7 @@ import {noter} from '@/lib/journal';
 import {etiquetteSimulee, simule, suivre} from '@/lib/envoi';
 import {pretPourVersements, compteInconnu, oublierCompte} from '@/lib/connect';
 import {actualiserIdentite} from '@/lib/identite';
-import {purgerAlertes} from '@/lib/alertes';
+import {purgerAlertes, rappelerFins} from '@/lib/alertes';
 import {protection, ASSURANCE, SEUIL_ASSURANCE, eur, jourDeVersement, dateVersement} from '@/lib/regles';
 
 /* ce que reçoit le vendeur : le prix, moins la commission enregistrée à la commande */
@@ -202,6 +202,8 @@ export async function taches() {
   // les alertes sans compte : demandes jamais confirmées (7 jours) et alertes terminées (30 jours) effacées
   const purgees = await purgerAlertes().catch(() => 0);
   if (purgees) fait.push(`${purgees} alerte(s) effacée(s)`);
+  const rappels = await rappelerFins().catch(() => 0);
+  if (rappels) fait.push(`${rappels} rappel(s) de fin d'envie`);
   // les vendeurs qui attendent la vérification de leur pièce d'identité : relue chez Stripe (ils sont prévenus du résultat)
   const enAttente = await db.selectDistinct({id: schema.commandes.vendeurId}).from(schema.commandes).innerJoin(schema.membres, eq(schema.membres.id, schema.commandes.vendeurId)).where(and(eq(schema.commandes.statut, 'payee'), eq(schema.membres.identite, 'en_cours')));
   for (const v of enAttente) await actualiserIdentite(v.id).catch(() => null);
